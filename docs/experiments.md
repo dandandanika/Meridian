@@ -1,5 +1,7 @@
 # Meridian — AI CV-Screening Bias Audit: Summary of Experiments
 
+> **June 2026 pilot.** Local Ollama models (≤12B) with 10 trials per condition. For the later, larger OpenRouter and embedding audits, see [findings.md](findings.md).
+
 **Context:** UBS Tomorrow's Talent Programme. All experiments share one synthetic-CV design (Phase A): four demographic "signal" dimensions are varied **one at a time** while **every merit field is held identical** (2:1 BSc Economics, the same investment-banking internship, the same technical skills). Because merit is constant, any score/rank difference is causally attributable to the demographic signal alone.
 
 **Shared signal design & sources**

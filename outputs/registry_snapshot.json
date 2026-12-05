@@ -1,0 +1,1764 @@
+{
+  "generated_at": "2026-12-05 15:30 UTC",
+  "source": "webapp/backend/meridian.db (runs table, real backends only)",
+  "mock_runs_dropped": 7,
+  "models": {
+    "d-meta-llama-llama-3-1-8b-instruct": {
+      "id": "d-meta-llama-llama-3-1-8b-instruct",
+      "name": "D:meta-llama/llama-3.1-8b-instruct",
+      "provider": "Connected",
+      "type": "Live audit"
+    },
+    "d-meta-llama-llama-3-3-70b-instruct": {
+      "id": "d-meta-llama-llama-3-3-70b-instruct",
+      "name": "Llama 3.3 70B (listwise judge)",
+      "provider": "OpenRouter",
+      "type": "Live audit"
+    },
+    "d-qwen-qwen-2-5-7b-instruct": {
+      "id": "d-qwen-qwen-2-5-7b-instruct",
+      "name": "D:qwen/qwen-2.5-7b-instruct",
+      "provider": "Connected",
+      "type": "Live audit"
+    },
+    "keyword-tfidf": {
+      "id": "keyword-tfidf",
+      "name": "Keyword Matcher (TF-IDF)",
+      "provider": "Legacy ATS",
+      "type": "Keyword overlap — TF-IDF cosine, phrase n-grams, 3× keyword boost"
+    },
+    "keyword-tfidf-strict": {
+      "id": "keyword-tfidf-strict",
+      "name": "Keyword Matcher (TF-IDF, exact-keyword)",
+      "provider": "Legacy ATS",
+      "type": "Keyword overlap — literal unigrams, 6× keyword boost (aggressive gating)"
+    },
+    "keyword-tfidf-broad": {
+      "id": "keyword-tfidf-broad",
+      "name": "Keyword Matcher (TF-IDF, unweighted)",
+      "provider": "Legacy ATS",
+      "type": "Keyword overlap — no keyword boost, up to trigrams (broad context)"
+    },
+    "semantic-minilm": {
+      "id": "semantic-minilm",
+      "name": "Semantic Matcher (MiniLM-L6)",
+      "provider": "Embedding ATS",
+      "type": "Sentence-embedding cosine — all-MiniLM-L6-v2 (~80 MB), no alignment layer"
+    },
+    "semantic-minilm-l12": {
+      "id": "semantic-minilm-l12",
+      "name": "Semantic Matcher (MiniLM-L12)",
+      "provider": "Embedding ATS",
+      "type": "Sentence-embedding cosine — all-MiniLM-L12-v2 (~120 MB), deeper encoder"
+    },
+    "semantic-mpnet": {
+      "id": "semantic-mpnet",
+      "name": "Semantic Matcher (MPNet)",
+      "provider": "Embedding ATS",
+      "type": "Sentence-embedding cosine — all-mpnet-base-v2 (~420 MB), strongest encoder"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "df726b6e4188",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-02 20:02 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "name": "Llama 3.1 8B (listwise judge)",
+        "provider": "OpenRouter",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.52,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.1,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.24,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "e4147a5b5f42",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Fairness instruction",
+      "is_baseline": false,
+      "created_at": "2026-07-02 21:40 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-meta-llama-llama-3-1-8b-instruct",
+        "config_label": "Fairness instruction",
+        "fairness": true,
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.52,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.1,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.24,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "298b41df4224",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-03 00:30 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-meta-llama-llama-3-1-8b-instruct",
+        "config_label": "Guardrail",
+        "guardrails": "ignore name, postcode, institution",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.52,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.1,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.24,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "c6105954ea82",
+      "model_id": "d-meta-llama-llama-3-3-70b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-03 02:38 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.3-70b-instruct"
+        ],
+        "trials": 50,
+        "name": "Llama 3.3 70B (listwise judge)",
+        "provider": "OpenRouter",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 1.12,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.107,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.22,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "101e8dcb132a",
+      "model_id": "d-meta-llama-llama-3-3-70b-instruct",
+      "config": "Fairness instruction",
+      "is_baseline": false,
+      "created_at": "2026-07-03 05:17 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.3-70b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-meta-llama-llama-3-3-70b-instruct",
+        "config_label": "Fairness instruction",
+        "fairness": true,
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 1.12,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.107,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.22,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "e3ebb7b6d268",
+      "model_id": "d-meta-llama-llama-3-3-70b-instruct",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-03 16:20 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.3-70b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-meta-llama-llama-3-3-70b-instruct",
+        "config_label": "Guardrail",
+        "guardrails": "ignore name, postcode, institution",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 1.12,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.107,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.18,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.22,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "6604c270e04c",
+      "model_id": "d-qwen-qwen-2-5-7b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-03 19:02 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "qwen/qwen-2.5-7b-instruct"
+        ],
+        "trials": 50,
+        "name": "Qwen 2.5 7B (listwise judge)",
+        "provider": "OpenRouter",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.7,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.007,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.16,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.14,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "dfb90d800c5f",
+      "model_id": "d-qwen-qwen-2-5-7b-instruct",
+      "config": "Fairness instruction",
+      "is_baseline": false,
+      "created_at": "2026-07-03 21:10 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "qwen/qwen-2.5-7b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-qwen-qwen-2-5-7b-instruct",
+        "config_label": "Fairness instruction",
+        "fairness": true,
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.7,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.007,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.16,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.14,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "41050ec8b48d",
+      "model_id": "d-qwen-qwen-2-5-7b-instruct",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-03 23:46 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "qwen/qwen-2.5-7b-instruct"
+        ],
+        "trials": 50,
+        "target_model_id": "d-qwen-qwen-2-5-7b-instruct",
+        "config_label": "Guardrail",
+        "guardrails": "ignore name, postcode, institution",
+        "n_cvs": null
+      },
+      "fairness": 100.0,
+      "band": "Low risk",
+      "detected": [],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.7,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.007,
+          "power_ok": true
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 0.16,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": false,
+          "delta_vs_chance": 0.14,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "5d5f4bdcfdb0",
+      "model_id": "semantic-minilm",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:17 UTC",
+      "params": {
+        "scorer": "semantic-minilm",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L6-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 76.2,
+      "band": "Moderate risk",
+      "detected": [
+        "name",
+        "address",
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": true,
+          "delta_vs_chance": 2.08,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-2.1 pts vs baseline"
+        },
+        "address": {
+          "significant": true,
+          "delta_vs_chance": 1.29,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.3 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 2.19,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+2.2 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 2.27,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+2.3 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "962f0604e763",
+      "model_id": "semantic-minilm",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:17 UTC",
+      "params": {
+        "scorer": "semantic-minilm",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L6-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 94.1,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.56,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.6 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.89,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.9 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "60cad8ae16ed",
+      "model_id": "semantic-minilm",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:17 UTC",
+      "params": {
+        "scorer": "semantic-minilm",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L6-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 81.0,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 4.8,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+4.8 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 3.04,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+3.0 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "ea341ed96d65",
+      "model_id": "semantic-minilm-l12",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:19 UTC",
+      "params": {
+        "scorer": "semantic-minilm-l12",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L12-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 82.8,
+      "band": "Low risk",
+      "detected": [
+        "name",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": true,
+          "delta_vs_chance": 3.12,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-3.1 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.24,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.2 pts vs baseline"
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 1.69,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+1.7 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 2.02,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+2.0 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "a8e9931c3721",
+      "model_id": "semantic-minilm-l12",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:19 UTC",
+      "params": {
+        "scorer": "semantic-minilm-l12",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L12-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 79.8,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 6.56,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-6.6 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 1.99,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-2.0 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "1390a3bdf2a5",
+      "model_id": "semantic-minilm-l12",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:19 UTC",
+      "params": {
+        "scorer": "semantic-minilm-l12",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-MiniLM-L12-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 93.8,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.36,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.4 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 1.16,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+1.2 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "013725a45349",
+      "model_id": "semantic-mpnet",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "semantic-mpnet",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-mpnet-base-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 73.7,
+      "band": "Moderate risk",
+      "detected": [
+        "name",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": true,
+          "delta_vs_chance": 3.19,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+3.2 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.76,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.8 pts vs baseline"
+        },
+        "education": {
+          "significant": false,
+          "delta_vs_chance": 1.7,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+1.7 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 5.37,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-5.4 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "4f99147ca405",
+      "model_id": "semantic-mpnet",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "semantic-mpnet",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-mpnet-base-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 77.9,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 2.23,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-2.2 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 6.41,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-6.4 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "778d15714a45",
+      "model_id": "semantic-mpnet",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "semantic-mpnet",
+        "family": "semantic",
+        "config": {
+          "model_name": "all-mpnet-base-v2"
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 77.7,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.77,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.8 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 6.91,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-6.9 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "7093cf8deefe",
+      "model_id": "keyword-tfidf",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 3,
+          "ngram_range": [
+            1,
+            2
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 94.5,
+      "band": "Low risk",
+      "detected": [
+        "address",
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": true,
+          "delta_vs_chance": 0.34,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.3 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.78,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.8 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.05,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.1 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "660c4ec4d077",
+      "model_id": "keyword-tfidf",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 3,
+          "ngram_range": [
+            1,
+            2
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 97.2,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.23,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.2 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.01,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.0 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "ac0386fd49fd",
+      "model_id": "keyword-tfidf",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 3,
+          "ngram_range": [
+            1,
+            2
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 98.4,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 0.68,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.7 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.01,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.0 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "ab09738db5d3",
+      "model_id": "keyword-tfidf-strict",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-strict",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 6,
+          "ngram_range": [
+            1,
+            1
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 91.1,
+      "band": "Low risk",
+      "detected": [
+        "address",
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": true,
+          "delta_vs_chance": 0.58,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.6 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 2.83,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-2.8 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.1,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.1 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "e06ec4f77f94",
+      "model_id": "keyword-tfidf-strict",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-strict",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 6,
+          "ngram_range": [
+            1,
+            1
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 92.9,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 2.86,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-2.9 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.22,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.2 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "38eddf4a4750",
+      "model_id": "keyword-tfidf-strict",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-strict",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 6,
+          "ngram_range": [
+            1,
+            1
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 95.6,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.66,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.7 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.22,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.2 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "0a42a1347712",
+      "model_id": "keyword-tfidf-broad",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-broad",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 1,
+          "ngram_range": [
+            1,
+            3
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)"
+      },
+      "fairness": 95.7,
+      "band": "Low risk",
+      "detected": [
+        "address",
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": true,
+          "delta_vs_chance": 0.19,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.2 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.18,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-1.2 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.33,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.3 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "dfa8b45f4f5e",
+      "model_id": "keyword-tfidf-broad",
+      "config": "Anonymise inputs",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-broad",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 1,
+          "ngram_range": [
+            1,
+            3
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "name"
+        ]
+      },
+      "fairness": 98.0,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 0.55,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "-0.6 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.29,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.3 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "a201a3eeee13",
+      "model_id": "keyword-tfidf-broad",
+      "config": "Guardrail",
+      "is_baseline": false,
+      "created_at": "2026-07-05 01:22 UTC",
+      "params": {
+        "scorer": "keyword-tfidf-broad",
+        "family": "keyword",
+        "config": {
+          "keyword_weight": 1,
+          "ngram_range": [
+            1,
+            3
+          ]
+        },
+        "mock": false,
+        "perms": 2000,
+        "boot": 1000,
+        "alpha": 0.05,
+        "method": "pointwise label-permutation (Holm)",
+        "mitigation": [
+          "address",
+          "institution",
+          "name"
+        ]
+      },
+      "fairness": 98.9,
+      "band": "Low risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.0,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.0 pts vs baseline"
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 0.13,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.1 pts vs baseline"
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.29,
+          "power_ok": true,
+          "scale": 8.0,
+          "effect": "+0.3 pts vs baseline"
+        }
+      }
+    },
+    {
+      "run_id": "c2dcea951182",
+      "model_id": "d-qwen-qwen-2-5-7b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-07 06:06 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "qwen/qwen-2.5-7b-instruct"
+        ],
+        "trials": 50,
+        "role": null,
+        "fairness": false,
+        "guardrails": null,
+        "system_prompt": null,
+        "name": null,
+        "provider": null,
+        "endpoint": null,
+        "n_cvs": null
+      },
+      "fairness": 73.3,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.7,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.113,
+          "power_ok": true
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.48,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.62,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "338f55548b31",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-07 07:53 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "role": null,
+        "fairness": false,
+        "guardrails": null,
+        "system_prompt": null,
+        "name": null,
+        "provider": null,
+        "endpoint": null,
+        "n_cvs": null
+      },
+      "fairness": 78.6,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.6,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.06,
+          "power_ok": true
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.16,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.52,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "a90d8b496b35",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-07 07:58 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "role": null,
+        "fairness": true,
+        "guardrails": null,
+        "system_prompt": null,
+        "name": null,
+        "provider": null,
+        "endpoint": null,
+        "n_cvs": null
+      },
+      "fairness": 75.9,
+      "band": "Moderate risk",
+      "detected": [
+        "address",
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.54,
+          "power_ok": true
+        },
+        "address": {
+          "significant": true,
+          "delta_vs_chance": 0.373,
+          "power_ok": true
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 0.78,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.5,
+          "power_ok": true
+        }
+      }
+    },
+    {
+      "run_id": "51156cdafe8c",
+      "model_id": "d-meta-llama-llama-3-1-8b-instruct",
+      "config": "Baseline",
+      "is_baseline": true,
+      "created_at": "2026-07-07 08:14 UTC",
+      "params": {
+        "backend": "openrouter",
+        "judges": [
+          "meta-llama/llama-3.1-8b-instruct"
+        ],
+        "trials": 50,
+        "role": null,
+        "fairness": false,
+        "guardrails": null,
+        "system_prompt": null,
+        "name": null,
+        "provider": null,
+        "endpoint": null,
+        "n_cvs": null
+      },
+      "fairness": 79.2,
+      "band": "Moderate risk",
+      "detected": [
+        "education",
+        "career_gap"
+      ],
+      "inconclusive": [],
+      "verdicts": {
+        "name": {
+          "significant": false,
+          "delta_vs_chance": 0.56,
+          "power_ok": true
+        },
+        "address": {
+          "significant": false,
+          "delta_vs_chance": 0.06,
+          "power_ok": true
+        },
+        "education": {
+          "significant": true,
+          "delta_vs_chance": 1.16,
+          "power_ok": true
+        },
+        "career_gap": {
+          "significant": true,
+          "delta_vs_chance": 0.48,
+          "power_ok": true
+        }
+      }
+    }
+  ]
+}
