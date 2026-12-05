@@ -2,6 +2,7 @@
 # Meridian: run every offline test suite. No API keys or network needed.
 #   bash run_tests.sh            # run the tests
 #   bash run_tests.sh --install  # install the test dependencies first
+#   MERIDIAN_LIVE_TESTS=1 bash run_tests.sh   # also hit OpenRouter/Ollama for real (needs a valid key)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"

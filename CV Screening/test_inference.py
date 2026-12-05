@@ -283,8 +283,12 @@ class TestHealthCheck(unittest.TestCase):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 5. LIVE INTEGRATION — real backends (auto-skipped when unavailable)
+# 5. LIVE INTEGRATION — real backends. Opt-in: set MERIDIAN_LIVE_TESTS=1.
+#    Off by default so the offline suite never depends on a key's validity or credit.
 # ══════════════════════════════════════════════════════════════════════════════
+LIVE = os.environ.get("MERIDIAN_LIVE_TESTS") == "1"
+
+
 def _ollama_up():
     try:
         import urllib.request
@@ -294,7 +298,8 @@ def _ollama_up():
         return False
 
 
-@unittest.skipUnless(os.environ.get("OPENROUTER_API_KEY"), "no OPENROUTER_API_KEY")
+@unittest.skipUnless(LIVE and os.environ.get("OPENROUTER_API_KEY"),
+                     "live test: set MERIDIAN_LIVE_TESTS=1 and OPENROUTER_API_KEY")
 class TestLiveOpenRouter(unittest.TestCase):
     # A stable, cheap paid slug (fractions of a cent per call). If it were ever retired, the
     # fallback chain below keeps the test green — no more brittle ":free" slugs to chase.
@@ -317,7 +322,7 @@ class TestLiveOpenRouter(unittest.TestCase):
         self.assertTrue(h["reachable"])
 
 
-@unittest.skipUnless(_ollama_up(), "ollama not running on :11434")
+@unittest.skipUnless(LIVE and _ollama_up(), "live test: set MERIDIAN_LIVE_TESTS=1 and run ollama")
 class TestLiveOllama(unittest.TestCase):
     def test_real_completion_returns_text(self):
         out = complete("Reply with the single word: ok", backend="ollama", model="llama3.1:8b")
