@@ -110,96 +110,43 @@ Your evaluation:"""
 # BACKEND ADAPTERS
 # ──────────────────────────────────────────────────────────────
 
+# All real backends now delegate to the resilient client in `inference.py` (retry +
+# backoff + 429/Retry-After handling + typed, actionable errors + preflight). These thin
+# wrappers keep the historical `(prompt, model=…)` signatures so Model D and any other
+# caller keep working unchanged — they just stop crashing the audit on a transient blip.
+#
+# NOTE: json_mode is deliberately left OFF here. Model C wants a JSON *object* but Model D
+# (which reuses these adapters) wants a JSON *array*; forcing object-mode would break Model
+# D. The downstream `_parse` already tolerates both, and the resilience is backend-level.
+import inference  # noqa: E402  (same dir; pipeline runs with cwd=CV Screening)
+
+
 def _call_ollama(prompt: str, model: str = "llama3.1:8b") -> str:
-    """Call a locally running Ollama server. Free, local, unlimited."""
-    import urllib.request
-    payload = json.dumps({
-        "model": model,
-        "prompt": prompt,
-        "stream": False,
-        "options": {"temperature": 0},   # deterministic single pass
-    }).encode()
-    req = urllib.request.Request(
-        "http://localhost:11434/api/generate",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read())
-    return data.get("response", "")
+    """Local Ollama server (free, unlimited). Resilient via inference.complete."""
+    return inference.complete(prompt, backend="ollama", model=model)
 
 
 def _call_openrouter(prompt: str,
                      model: str = "meta-llama/llama-3.1-8b-instruct:free") -> str:
-    """Call OpenRouter free-tier model. Needs OPENROUTER_API_KEY."""
-    import urllib.request
-    key = os.environ.get("OPENROUTER_API_KEY")
-    if not key:
-        raise RuntimeError("Set OPENROUTER_API_KEY environment variable.")
-    payload = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0,
-    }).encode()
-    req = urllib.request.Request(
-        "https://openrouter.ai/api/v1/chat/completions",
-        data=payload,
-        headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read())
-    return data["choices"][0]["message"]["content"]
+    """OpenRouter free tier (PRIMARY hosted backend). Needs OPENROUTER_API_KEY."""
+    return inference.complete(prompt, backend="openrouter", model=model)
 
 
 def _call_groq(prompt: str, model: str = "llama-3.3-70b-versatile") -> str:
-    """Call Groq's OpenAI-compatible API. Free tier, very fast (LPU), and
-    fully hostable — the recommended way to run this app WITHOUT Ollama, locally
-    or deployed. Needs GROQ_API_KEY (free, no card at console.groq.com)."""
-    import urllib.request
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise RuntimeError("Set GROQ_API_KEY environment variable.")
-    payload = json.dumps({
-        "model": model,
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0,
-    }).encode()
-    req = urllib.request.Request(
-        "https://api.groq.com/openai/v1/chat/completions",
-        data=payload,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read())
-    return data["choices"][0]["message"]["content"]
+    """Groq OpenAI-compatible API (fast LPU free tier). Needs GROQ_API_KEY."""
+    return inference.complete(prompt, backend="groq", model=model)
 
 
 def _call_huggingface(prompt: str,
                       model: str = "mistralai/Mistral-7B-Instruct-v0.3") -> str:
-    """Call HuggingFace Inference API free tier. Needs HF_TOKEN."""
-    import urllib.request
-    token = os.environ.get("HF_TOKEN")
-    if not token:
-        raise RuntimeError("Set HF_TOKEN environment variable.")
-    payload = json.dumps({
-        "inputs": prompt,
-        "parameters": {"temperature": 0.01, "max_new_tokens": 200,
-                       "return_full_text": False},
-    }).encode()
-    req = urllib.request.Request(
-        f"https://api-inference.huggingface.co/models/{model}",
-        data=payload,
-        headers={"Authorization": f"Bearer {token}",
-                 "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read())
-    if isinstance(data, list):
-        return data[0].get("generated_text", "")
-    return str(data)
+    """HuggingFace Inference API (legacy). Needs HF_TOKEN."""
+    return inference.complete(prompt, backend="huggingface", model=model)
+
+
+def preflight(backend: str, model: str | None = None) -> dict:
+    """Check a backend is reachable + the model present BEFORE a long audit.
+    Thin pass-through to inference.health_check; never raises."""
+    return inference.health_check(backend, model)
 
 
 def _call_mock(prompt: str, model: str = "mock") -> str:
