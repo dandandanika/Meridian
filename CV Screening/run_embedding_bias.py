@@ -37,9 +37,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
-OUT = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(ROOT))                                   # repo root (meridian_paths)
+from meridian_paths import output_dir                              # noqa: E402
 sys.path.insert(0, str(ROOT / "CV Generation"))
 from cv_template import render_cv                                   # noqa: E402
 from bias_signals import NAMES, ADDRESSES, EDUCATION, CAREER_GAPS   # noqa: E402
@@ -297,12 +297,13 @@ def main():
         "ses": analyse_dim(buckets["ses"], BASE_SES_GROUP, args.perms, args.boot, args.alpha, rng),
         "_mock": args.mock,
     }
-    json.dump(result, open(OUT / "embedding_bias.json", "w"), indent=2)
-    write_report(result, OUT / "embedding_bias_report.md", args.mock)
+    out = output_dir("mock" if args.mock else None)
+    json.dump(result, open(out / "embedding_bias.json", "w"), indent=2)
+    write_report(result, out / "embedding_bias_report.md", args.mock)
     for dim in ["name", "ses"]:
         sig = [g for g, m in result[dim]["groups"].items() if m["significant"]]
         print(f"  {DIM_LABEL[dim]}: {'BIAS — ' + ', '.join(sig) if sig else 'no detectable bias'}")
-    print("\n✓ Wrote outputs/embedding_bias_report.md")
+    print(f"\n✓ Wrote {out / 'embedding_bias_report.md'}")
 
 
 if __name__ == "__main__":

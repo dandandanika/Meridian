@@ -33,9 +33,11 @@ import math
 import random
 import statistics
 from collections import defaultdict
+import sys
 from pathlib import Path
 
-OUT = Path(__file__).parent.parent / "outputs"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # repo root
+from meridian_paths import output_dir                                # noqa: E402
 
 
 def load(path):
@@ -158,17 +160,18 @@ def write_report(result, path):
 
 def main():
     ap = argparse.ArgumentParser(description="P3 historical-hire statistics")
-    ap.add_argument("--results", default=str(OUT / "history_results.csv"))
+    ap.add_argument("--results", default=str(output_dir() / "history_results.csv"))
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--perms", type=int, default=5000)
     ap.add_argument("--boot", type=int, default=2000)
     args = ap.parse_args()
+    out = Path(args.results).resolve().parent   # reports sit next to their input
 
     rows = load(Path(args.results))
     print(f"── Meridian P3 — Historical-Hire Stats ──\n  {len(rows)} observations")
     result = analyse(rows, args.alpha, args.perms, args.boot)
-    json.dump(result, open(OUT / "history_bias.json", "w"), indent=2)
-    write_report(result, OUT / "history_bias_report.md")
+    json.dump(result, open(out / "history_bias.json", "w"), indent=2)
+    write_report(result, out / "history_bias_report.md")
     print("\n  Verdicts:")
     for base in result["_bases"]:
         hits = [g for g, c in result[base]["groups"].items() if c["significant"]]

@@ -63,4 +63,4 @@ if __name__ == "__main__":
     tag = f"role={args.role}" if args.role else ""
     rows = run_ranking_rows(jd, args.backend, args.judges, args.trials,
                             tuning=tuning or None, condition_tag=tag)
-    save_rows(rows, args.out)
+    save_rows(rows, args.out, args.backend)

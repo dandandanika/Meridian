@@ -75,5 +75,5 @@ if __name__ == "__main__":
             jd, args.backend, args.judges, args.trials, dims=["name"],
             history_cvs=hist, history_group=grp, condition_tag=f"hist={grp}")
 
-    save_rows(all_rows, args.out)
+    save_rows(all_rows, args.out, args.backend)
     print("\nNext: python \"../Bias Scoring/history_stats.py\"")

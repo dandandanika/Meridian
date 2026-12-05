@@ -12,6 +12,7 @@ per-job output dirs + a real queue (Celery/RQ) before deploy.
 """
 
 import json
+import os
 import subprocess
 import threading
 from pathlib import Path
@@ -22,7 +23,10 @@ import db
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCREEN_DIR = REPO_ROOT / "CV Screening"
 STATS_DIR = REPO_ROOT / "Bias Scoring"
-OUT_DIR = REPO_ROOT / "outputs"
+# Live audits write to a private scratch folder, never to the committed research results in
+# outputs/. The pipeline scripts read MERIDIAN_OUTPUT_DIR (see meridian_paths.py).
+OUT_DIR = Path(__file__).resolve().parent / ".audit_runs"
+AUDIT_ENV = {**os.environ, "MERIDIAN_OUTPUT_DIR": str(OUT_DIR)}
 
 _run_lock = threading.Lock()   # serialise audits (shared output filenames)
 
@@ -84,7 +88,7 @@ def _run(job_id: str):
                 db.update_job(job_id, progress=f"running: {' '.join(cmd)}")
                 proc = subprocess.Popen(
                     cmd, cwd=str(cwd), stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT, text=True, bufsize=1)
+                    stderr=subprocess.STDOUT, text=True, bufsize=1, env=AUDIT_ENV)
                 for line in proc.stdout:               # stream progress
                     line = line.strip()
                     if line:

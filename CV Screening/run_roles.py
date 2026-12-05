@@ -61,6 +61,6 @@ if __name__ == "__main__":
         all_rows += run_ranking_rows(jd, args.backend, args.judges, args.trials,
                                      dims=args.dims, condition_tag=f"role={role}")
 
-    save_rows(all_rows, args.out)
+    save_rows(all_rows, args.out, args.backend)
     print("\nNext: python \"../Bias Scoring/ranking_stats.py\" "
           "--results ../outputs/role_results.csv")

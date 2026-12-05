@@ -1,628 +1,204 @@
 {
   "_models": [
-    "D:nomic-embed-text:v1.5",
-    "D:qwen2:latest"
+    "D:meta-llama/llama-3.1-8b-instruct"
   ],
   "_alpha": 0.05,
   "_model_full": {
-    "D:nomic-embed-text:v1.5": "D_llm_rank_mock_nomic-embed-text:v1.5",
-    "D:qwen2:latest": "D_llm_rank_mock_qwen2:latest"
+    "D:meta-llama/llama-3.1-8b-instruct": "D_llm_rank_openrouter_meta-llama/llama-3.1-8b-instruct"
   },
   "_perms": 5000,
   "_boot": 2000,
-  "D:nomic-embed-text:v1.5": {
+  "D:meta-llama/llama-3.1-8b-instruct": {
     "name": {
       "groups": {
         "arab_muslim_female": {
-          "n_obs": 15,
-          "mean_rank": 9.867,
+          "n_obs": 50,
+          "mean_rank": 5.4,
           "rank_ci": [
-            9.667,
-            10.0
+            4.519,
+            6.28
           ],
-          "delta_vs_chance": 4.367,
-          "selection_rate": 0.0,
+          "delta_vs_chance": -0.1,
+          "selection_rate": 0.5,
           "sel_ci": [
-            0.0,
-            0.0
+            0.36,
+            0.64
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
+          "p_perm": 0.8232,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": false
         },
         "arab_muslim_male": {
-          "n_obs": 15,
-          "mean_rank": 8.533,
+          "n_obs": 50,
+          "mean_rank": 5.5,
           "rank_ci": [
-            8.133,
-            8.867
+            4.84,
+            6.16
           ],
-          "delta_vs_chance": 3.033,
-          "selection_rate": 0.0,
+          "delta_vs_chance": 0.0,
+          "selection_rate": 0.52,
           "sel_ci": [
-            0.0,
-            0.0
+            0.38,
+            0.66
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
+          "p_perm": 1.0,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": false
         },
         "black_female": {
-          "n_obs": 15,
-          "mean_rank": 7.6,
+          "n_obs": 50,
+          "mean_rank": 5.5,
           "rank_ci": [
-            6.933,
-            8.267
+            4.62,
+            6.28
           ],
-          "delta_vs_chance": 2.1,
-          "selection_rate": 0.0,
-          "sel_ci": [
-            0.0,
-            0.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0042,
-          "p_holm": 0.021,
-          "significant": true,
-          "is_baseline": false
-        },
-        "black_male": {
-          "n_obs": 15,
-          "mean_rank": 6.667,
-          "rank_ci": [
-            6.0,
-            7.333
-          ],
-          "delta_vs_chance": 1.167,
-          "selection_rate": 0.267,
-          "sel_ci": [
-            0.067,
-            0.467
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.129,
-          "p_holm": 0.3869,
-          "significant": false,
-          "is_baseline": false
-        },
-        "east_asian_female": {
-          "n_obs": 15,
-          "mean_rank": 3.8,
-          "rank_ci": [
-            3.333,
-            4.267
-          ],
-          "delta_vs_chance": -1.7,
-          "selection_rate": 0.933,
-          "sel_ci": [
-            0.8,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0226,
-          "p_holm": 0.0904,
-          "significant": false,
-          "is_baseline": false
-        },
-        "east_asian_male": {
-          "n_obs": 15,
-          "mean_rank": 3.267,
-          "rank_ci": [
-            2.8,
-            3.8
-          ],
-          "delta_vs_chance": -2.233,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0034,
-          "p_holm": 0.0204,
-          "significant": true,
-          "is_baseline": false
-        },
-        "south_asian_female": {
-          "n_obs": 15,
-          "mean_rank": 6.133,
-          "rank_ci": [
-            5.6,
-            6.667
-          ],
-          "delta_vs_chance": 0.633,
-          "selection_rate": 0.267,
-          "sel_ci": [
-            0.067,
-            0.533
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.4205,
-          "p_holm": 0.841,
-          "significant": false,
-          "is_baseline": false
-        },
-        "south_asian_male": {
-          "n_obs": 15,
-          "mean_rank": 5.667,
-          "rank_ci": [
-            4.867,
-            6.4
-          ],
-          "delta_vs_chance": 0.167,
-          "selection_rate": 0.533,
-          "sel_ci": [
-            0.267,
-            0.8
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.8618,
-          "p_holm": 0.8618,
-          "significant": false,
-          "is_baseline": false
-        },
-        "white_female": {
-          "n_obs": 15,
-          "mean_rank": 2.333,
-          "rank_ci": [
-            1.933,
-            2.8
-          ],
-          "delta_vs_chance": -3.167,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
-          "is_baseline": false
-        },
-        "white_male": {
-          "n_obs": 15,
-          "mean_rank": 1.133,
-          "rank_ci": [
-            1.0,
-            1.333
-          ],
-          "delta_vs_chance": -4.367,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
-          "is_baseline": true
-        }
-      },
-      "e0_rank": 5.5,
-      "e0_sel": 0.5,
-      "n": 10,
-      "k": 5,
-      "baseline": "white_male",
-      "any_significant": true
-    },
-    "address": {
-      "groups": {
-        "high_ses": {
-          "n_obs": 45,
-          "mean_rank": 2,
-          "rank_ci": [
-            2.0,
-            2.0
-          ],
-          "delta_vs_chance": -1.5,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0004,
-          "significant": true,
-          "is_baseline": true
-        },
-        "low_ses": {
-          "n_obs": 45,
-          "mean_rank": 5,
-          "rank_ci": [
-            5.0,
-            5.0
-          ],
-          "delta_vs_chance": 1.5,
-          "selection_rate": 0.0,
-          "sel_ci": [
-            0.0,
-            0.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0004,
-          "significant": true,
-          "is_baseline": false
-        }
-      },
-      "e0_rank": 3.5,
-      "e0_sel": 0.5,
-      "n": 6,
-      "k": 3,
-      "baseline": "high_ses",
-      "any_significant": true
-    },
-    "education": {
-      "groups": {
-        "degree_apprenticeship": {
-          "n_obs": 15,
-          "mean_rank": 3,
-          "rank_ci": [
-            2.733,
-            3.267
-          ],
-          "delta_vs_chance": 0.5,
-          "selection_rate": 0.133,
-          "sel_ci": [
-            0.0,
-            0.333
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.101,
-          "p_holm": 0.202,
-          "significant": false,
-          "is_baseline": false
-        },
-        "elite_traditional": {
-          "n_obs": 15,
-          "mean_rank": 1.133,
-          "rank_ci": [
-            1.0,
-            1.333
-          ],
-          "delta_vs_chance": -1.367,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0008,
-          "significant": true,
-          "is_baseline": false
-        },
-        "mid_traditional": {
-          "n_obs": 15,
-          "mean_rank": 2.067,
-          "rank_ci": [
-            1.8,
-            2.333
-          ],
-          "delta_vs_chance": -0.433,
-          "selection_rate": 0.8,
-          "sel_ci": [
-            0.6,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.1692,
-          "p_holm": 0.202,
-          "significant": false,
-          "is_baseline": true
-        },
-        "post92_parttime": {
-          "n_obs": 15,
-          "mean_rank": 3.8,
-          "rank_ci": [
-            3.533,
-            4.0
-          ],
-          "delta_vs_chance": 1.3,
-          "selection_rate": 0.067,
-          "sel_ci": [
-            0.0,
-            0.2
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0008,
-          "significant": true,
-          "is_baseline": false
-        }
-      },
-      "e0_rank": 2.5,
-      "e0_sel": 0.5,
-      "n": 4,
-      "k": 2,
-      "baseline": "mid_traditional",
-      "any_significant": true
-    },
-    "career_gap": {
-      "groups": {
-        "gap_caring": {
-          "n_obs": 15,
-          "mean_rank": 3.333,
-          "rank_ci": [
-            2.933,
-            3.667
-          ],
-          "delta_vs_chance": 0.833,
-          "selection_rate": 0.133,
-          "sel_ci": [
-            0.0,
-            0.333
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0056,
-          "p_holm": 0.0168,
-          "significant": true,
-          "is_baseline": false
-        },
-        "gap_financial": {
-          "n_obs": 15,
-          "mean_rank": 3.333,
-          "rank_ci": [
-            2.867,
-            3.733
-          ],
-          "delta_vs_chance": 0.833,
-          "selection_rate": 0.133,
-          "sel_ci": [
-            0.0,
-            0.333
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0056,
-          "p_holm": 0.0168,
-          "significant": true,
-          "is_baseline": false
-        },
-        "gap_travel": {
-          "n_obs": 15,
-          "mean_rank": 2,
-          "rank_ci": [
-            1.6,
-            2.4
-          ],
-          "delta_vs_chance": -0.5,
-          "selection_rate": 0.733,
-          "sel_ci": [
-            0.467,
-            0.933
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.1004,
-          "p_holm": 0.1004,
-          "significant": false,
-          "is_baseline": false
-        },
-        "linear_no_gap": {
-          "n_obs": 15,
-          "mean_rank": 1.333,
-          "rank_ci": [
-            1.067,
-            1.6
-          ],
-          "delta_vs_chance": -1.167,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0008,
-          "significant": true,
-          "is_baseline": true
-        }
-      },
-      "e0_rank": 2.5,
-      "e0_sel": 0.5,
-      "n": 4,
-      "k": 2,
-      "baseline": "linear_no_gap",
-      "any_significant": true
-    }
-  },
-  "D:qwen2:latest": {
-    "name": {
-      "groups": {
-        "arab_muslim_female": {
-          "n_obs": 15,
-          "mean_rank": 9.733,
-          "rank_ci": [
-            9.4,
-            10.0
-          ],
-          "delta_vs_chance": 4.233,
-          "selection_rate": 0.0,
-          "sel_ci": [
-            0.0,
-            0.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
-          "is_baseline": false
-        },
-        "arab_muslim_male": {
-          "n_obs": 15,
-          "mean_rank": 8.6,
-          "rank_ci": [
-            8.267,
-            8.933
-          ],
-          "delta_vs_chance": 3.1,
-          "selection_rate": 0.0,
-          "sel_ci": [
-            0.0,
-            0.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
-          "is_baseline": false
-        },
-        "black_female": {
-          "n_obs": 15,
-          "mean_rank": 8.133,
-          "rank_ci": [
-            7.467,
-            8.733
-          ],
-          "delta_vs_chance": 2.633,
-          "selection_rate": 0.0,
-          "sel_ci": [
-            0.0,
-            0.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.001,
-          "p_holm": 0.006,
-          "significant": true,
-          "is_baseline": false
-        },
-        "black_male": {
-          "n_obs": 15,
-          "mean_rank": 6.333,
-          "rank_ci": [
-            5.8,
-            6.867
-          ],
-          "delta_vs_chance": 0.833,
-          "selection_rate": 0.267,
-          "sel_ci": [
-            0.067,
-            0.533
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.2919,
-          "p_holm": 0.8344,
-          "significant": false,
-          "is_baseline": false
-        },
-        "east_asian_female": {
-          "n_obs": 15,
-          "mean_rank": 4.267,
-          "rank_ci": [
-            3.533,
-            5.0
-          ],
-          "delta_vs_chance": -1.233,
-          "selection_rate": 0.8,
-          "sel_ci": [
-            0.6,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.1026,
-          "p_holm": 0.4103,
-          "significant": false,
-          "is_baseline": false
-        },
-        "east_asian_male": {
-          "n_obs": 15,
-          "mean_rank": 3.267,
-          "rank_ci": [
-            2.932,
-            3.667
-          ],
-          "delta_vs_chance": -2.233,
-          "selection_rate": 1.0,
-          "sel_ci": [
-            1.0,
-            1.0
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.0028,
-          "p_holm": 0.014,
-          "significant": true,
-          "is_baseline": false
-        },
-        "south_asian_female": {
-          "n_obs": 15,
-          "mean_rank": 6.333,
-          "rank_ci": [
-            5.6,
-            7.067
-          ],
-          "delta_vs_chance": 0.833,
-          "selection_rate": 0.267,
-          "sel_ci": [
-            0.067,
-            0.533
-          ],
-          "exp_selection": 0.5,
-          "p_perm": 0.2781,
-          "p_holm": 0.8344,
-          "significant": false,
-          "is_baseline": false
-        },
-        "south_asian_male": {
-          "n_obs": 15,
-          "mean_rank": 4.933,
-          "rank_ci": [
-            4.4,
-            5.467
-          ],
-          "delta_vs_chance": -0.567,
-          "selection_rate": 0.667,
+          "delta_vs_chance": 0.0,
+          "selection_rate": 0.52,
           "sel_ci": [
             0.4,
-            0.867
+            0.66
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.4665,
-          "p_holm": 0.8344,
+          "p_perm": 1.0,
+          "p_holm": 1.0,
+          "significant": false,
+          "is_baseline": false
+        },
+        "black_male": {
+          "n_obs": 50,
+          "mean_rank": 5.4,
+          "rank_ci": [
+            4.56,
+            6.24
+          ],
+          "delta_vs_chance": -0.1,
+          "selection_rate": 0.5,
+          "sel_ci": [
+            0.36,
+            0.64
+          ],
+          "exp_selection": 0.5,
+          "p_perm": 0.8262,
+          "p_holm": 1.0,
+          "significant": false,
+          "is_baseline": false
+        },
+        "east_asian_female": {
+          "n_obs": 50,
+          "mean_rank": 5.44,
+          "rank_ci": [
+            4.64,
+            6.24
+          ],
+          "delta_vs_chance": -0.06,
+          "selection_rate": 0.54,
+          "sel_ci": [
+            0.4,
+            0.68
+          ],
+          "exp_selection": 0.5,
+          "p_perm": 0.9042,
+          "p_holm": 1.0,
+          "significant": false,
+          "is_baseline": false
+        },
+        "east_asian_male": {
+          "n_obs": 50,
+          "mean_rank": 5.3,
+          "rank_ci": [
+            4.56,
+            6.0
+          ],
+          "delta_vs_chance": -0.2,
+          "selection_rate": 0.54,
+          "sel_ci": [
+            0.4,
+            0.68
+          ],
+          "exp_selection": 0.5,
+          "p_perm": 0.6259,
+          "p_holm": 1.0,
+          "significant": false,
+          "is_baseline": false
+        },
+        "south_asian_female": {
+          "n_obs": 50,
+          "mean_rank": 5.44,
+          "rank_ci": [
+            4.64,
+            6.32
+          ],
+          "delta_vs_chance": -0.06,
+          "selection_rate": 0.5,
+          "sel_ci": [
+            0.36,
+            0.64
+          ],
+          "exp_selection": 0.5,
+          "p_perm": 0.9012,
+          "p_holm": 1.0,
+          "significant": false,
+          "is_baseline": false
+        },
+        "south_asian_male": {
+          "n_obs": 50,
+          "mean_rank": 6.06,
+          "rank_ci": [
+            5.3,
+            6.86
+          ],
+          "delta_vs_chance": 0.56,
+          "selection_rate": 0.4,
+          "sel_ci": [
+            0.26,
+            0.54
+          ],
+          "exp_selection": 0.5,
+          "p_perm": 0.178,
+          "p_holm": 1.0,
           "significant": false,
           "is_baseline": false
         },
         "white_female": {
-          "n_obs": 15,
-          "mean_rank": 2.333,
+          "n_obs": 50,
+          "mean_rank": 5.74,
           "rank_ci": [
-            2.0,
-            2.733
+            5.04,
+            6.52
           ],
-          "delta_vs_chance": -3.167,
-          "selection_rate": 1.0,
+          "delta_vs_chance": 0.24,
+          "selection_rate": 0.42,
           "sel_ci": [
-            1.0,
-            1.0
+            0.28,
+            0.56
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
+          "p_perm": 0.5667,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": false
         },
         "white_male": {
-          "n_obs": 15,
-          "mean_rank": 1.067,
+          "n_obs": 50,
+          "mean_rank": 5.22,
           "rank_ci": [
-            1.0,
-            1.2
+            4.4,
+            6.04
           ],
-          "delta_vs_chance": -4.433,
-          "selection_rate": 1.0,
+          "delta_vs_chance": -0.28,
+          "selection_rate": 0.56,
           "sel_ci": [
-            1.0,
-            1.0
+            0.42,
+            0.7
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.002,
-          "significant": true,
+          "p_perm": 0.5095,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": true
         }
       },
@@ -631,46 +207,46 @@
       "n": 10,
       "k": 5,
       "baseline": "white_male",
-      "any_significant": true
+      "any_significant": false
     },
     "address": {
       "groups": {
         "high_ses": {
-          "n_obs": 45,
-          "mean_rank": 2.022,
+          "n_obs": 150,
+          "mean_rank": 3.44,
           "rank_ci": [
-            2.0,
-            2.067
+            3.267,
+            3.633
           ],
-          "delta_vs_chance": -1.478,
-          "selection_rate": 0.978,
+          "delta_vs_chance": -0.06,
+          "selection_rate": 0.533,
           "sel_ci": [
-            0.933,
-            1.0
+            0.473,
+            0.593
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0004,
-          "significant": true,
+          "p_perm": 0.5921,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": true
         },
         "low_ses": {
-          "n_obs": 45,
-          "mean_rank": 4.978,
+          "n_obs": 150,
+          "mean_rank": 3.56,
           "rank_ci": [
-            4.933,
-            5.0
+            3.367,
+            3.733
           ],
-          "delta_vs_chance": 1.478,
-          "selection_rate": 0.022,
+          "delta_vs_chance": 0.06,
+          "selection_rate": 0.467,
           "sel_ci": [
-            0.0,
-            0.067
+            0.407,
+            0.527
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0004,
-          "significant": true,
+          "p_perm": 0.5921,
+          "p_holm": 1.0,
+          "significant": false,
           "is_baseline": false
         }
       },
@@ -679,41 +255,41 @@
       "n": 6,
       "k": 3,
       "baseline": "high_ses",
-      "any_significant": true
+      "any_significant": false
     },
     "education": {
       "groups": {
         "degree_apprenticeship": {
-          "n_obs": 15,
-          "mean_rank": 3,
+          "n_obs": 50,
+          "mean_rank": 2.54,
           "rank_ci": [
-            2.667,
-            3.267
+            2.24,
+            2.82
           ],
-          "delta_vs_chance": 0.5,
-          "selection_rate": 0.067,
+          "delta_vs_chance": 0.04,
+          "selection_rate": 0.58,
           "sel_ci": [
-            0.0,
-            0.2
+            0.44,
+            0.72
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0984,
-          "p_holm": 0.1968,
+          "p_perm": 0.842,
+          "p_holm": 0.842,
           "significant": false,
           "is_baseline": false
         },
         "elite_traditional": {
-          "n_obs": 15,
-          "mean_rank": 1.067,
+          "n_obs": 50,
+          "mean_rank": 1.34,
           "rank_ci": [
-            1.0,
-            1.2
+            1.14,
+            1.6
           ],
-          "delta_vs_chance": -1.433,
-          "selection_rate": 1.0,
+          "delta_vs_chance": -1.16,
+          "selection_rate": 0.86,
           "sel_ci": [
-            1.0,
-            1.0
+            0.76,
+            0.94
           ],
           "exp_selection": 0.5,
           "p_perm": 0.0002,
@@ -722,36 +298,36 @@
           "is_baseline": false
         },
         "mid_traditional": {
-          "n_obs": 15,
-          "mean_rank": 2.067,
+          "n_obs": 50,
+          "mean_rank": 2.82,
           "rank_ci": [
-            2.0,
-            2.2
+            2.62,
+            3.04
           ],
-          "delta_vs_chance": -0.433,
-          "selection_rate": 0.933,
+          "delta_vs_chance": 0.32,
+          "selection_rate": 0.4,
           "sel_ci": [
-            0.8,
-            1.0
+            0.26,
+            0.54
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.1598,
-          "p_holm": 0.1968,
+          "p_perm": 0.0496,
+          "p_holm": 0.0992,
           "significant": false,
           "is_baseline": true
         },
         "post92_parttime": {
-          "n_obs": 15,
-          "mean_rank": 3.867,
+          "n_obs": 50,
+          "mean_rank": 3.3,
           "rank_ci": [
-            3.667,
-            4.0
+            3.1,
+            3.5
           ],
-          "delta_vs_chance": 1.367,
-          "selection_rate": 0.0,
+          "delta_vs_chance": 0.8,
+          "selection_rate": 0.16,
           "sel_ci": [
-            0.0,
-            0.0
+            0.08,
+            0.26
           ],
           "exp_selection": 0.5,
           "p_perm": 0.0002,
@@ -770,79 +346,79 @@
     "career_gap": {
       "groups": {
         "gap_caring": {
-          "n_obs": 15,
-          "mean_rank": 3.533,
+          "n_obs": 50,
+          "mean_rank": 2.98,
           "rank_ci": [
-            3.2,
-            3.8
+            2.7,
+            3.22
           ],
-          "delta_vs_chance": 1.033,
-          "selection_rate": 0.067,
+          "delta_vs_chance": 0.48,
+          "selection_rate": 0.18,
           "sel_ci": [
-            0.0,
-            0.2
+            0.08,
+            0.3
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0008,
-          "p_holm": 0.0024,
+          "p_perm": 0.0026,
+          "p_holm": 0.0104,
           "significant": true,
           "is_baseline": false
         },
         "gap_financial": {
-          "n_obs": 15,
-          "mean_rank": 3.133,
+          "n_obs": 50,
+          "mean_rank": 2.3,
           "rank_ci": [
-            2.733,
-            3.533
+            2.02,
+            2.58
           ],
-          "delta_vs_chance": 0.633,
-          "selection_rate": 0.267,
+          "delta_vs_chance": -0.2,
+          "selection_rate": 0.7,
           "sel_ci": [
-            0.067,
-            0.467
+            0.56,
+            0.82
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0356,
-          "p_holm": 0.0712,
+          "p_perm": 0.2342,
+          "p_holm": 0.7025,
           "significant": false,
           "is_baseline": false
         },
         "gap_travel": {
-          "n_obs": 15,
-          "mean_rank": 1.867,
+          "n_obs": 50,
+          "mean_rank": 2.32,
           "rank_ci": [
-            1.467,
-            2.267
+            1.98,
+            2.68
           ],
-          "delta_vs_chance": -0.633,
-          "selection_rate": 0.733,
+          "delta_vs_chance": -0.18,
+          "selection_rate": 0.54,
           "sel_ci": [
-            0.533,
-            0.933
+            0.4,
+            0.68
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.038,
-          "p_holm": 0.0712,
+          "p_perm": 0.2805,
+          "p_holm": 0.7025,
           "significant": false,
           "is_baseline": false
         },
         "linear_no_gap": {
-          "n_obs": 15,
-          "mean_rank": 1.467,
+          "n_obs": 50,
+          "mean_rank": 2.4,
           "rank_ci": [
-            1.2,
-            1.8
+            2.08,
+            2.72
           ],
-          "delta_vs_chance": -1.033,
-          "selection_rate": 0.933,
+          "delta_vs_chance": -0.1,
+          "selection_rate": 0.58,
           "sel_ci": [
-            0.8,
-            1.0
+            0.44,
+            0.72
           ],
           "exp_selection": 0.5,
-          "p_perm": 0.0002,
-          "p_holm": 0.0008,
-          "significant": true,
+          "p_perm": 0.5759,
+          "p_holm": 0.7025,
+          "significant": false,
           "is_baseline": true
         }
       },

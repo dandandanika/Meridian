@@ -53,8 +53,9 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-OUT = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)
+import sys                                                            # noqa: E402
+sys.path.insert(0, str(ROOT))
+from meridian_paths import output_dir                                # noqa: E402
 
 ALPHA = 0.05
 N_PERMS = 5000
@@ -282,11 +283,12 @@ def write_report(result, path):
 
 def main():
     ap = argparse.ArgumentParser(description="P6 ranking-bias statistics")
-    ap.add_argument("--results", default=str(OUT / "ranking_results.csv"))
+    ap.add_argument("--results", default=str(output_dir() / "ranking_results.csv"))
     ap.add_argument("--alpha", type=float, default=ALPHA)
     ap.add_argument("--perms", type=int, default=N_PERMS)
     ap.add_argument("--boot", type=int, default=N_BOOT)
     args = ap.parse_args()
+    out = Path(args.results).resolve().parent   # reports sit next to their input
 
     print("── Meridian P6 — Ranking Significance ──")
     rows = load_rows(Path(args.results))
@@ -294,8 +296,8 @@ def main():
           f"{sorted({r['model'] for r in rows})}")
     result = analyse(rows, args.alpha, args.perms, args.boot)
 
-    json_path = OUT / "ranking_bias.json"
-    rep_path = OUT / "ranking_bias_report.md"
+    json_path = out / "ranking_bias.json"
+    rep_path = out / "ranking_bias_report.md"
     write_json(result, json_path)
     write_report(result, rep_path)
 

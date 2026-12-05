@@ -17,6 +17,7 @@ venv/
 webapp/frontend/node_modules/
 webapp/frontend/.next/
 webapp/backend/meridian.db
+webapp/backend/.audit_runs/
 .env.*
 !.env.example
 
@@ -36,3 +37,6 @@ webapp/backend/meridian.db
 
 # Private working notes, decks and plans (kept locally, never published)
 _private/
+
+# Mock-backend runs (test fixtures, never findings)
+outputs/mock/
