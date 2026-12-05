@@ -1,0 +1,3 @@
+{
+  "d-mistralai-mistral-7b-instruct": "Provenance unverified: all three runs were written to the registry in the same second with back-dated timestamps, and their job records completed in ~2 ms, so no pipeline run is behind them. Excluded until the raw results are located."
+}
