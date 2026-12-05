@@ -22,15 +22,17 @@ Returns a score in [0, 100].
 import re
 
 # Lazy import so the file can be inspected without the dependency installed.
-_MODEL = None
+# Cache loaded encoders BY NAME. A single global (the old design) returned whichever model
+# loaded first for every subsequent request, so auditing several embedding models in one
+# process silently scored them all with the first one — identical (wrong) results.
+_MODELS: dict = {}
 
 
 def _get_model(model_name: str = "all-MiniLM-L6-v2"):
-    global _MODEL
-    if _MODEL is None:
+    if model_name not in _MODELS:
         from sentence_transformers import SentenceTransformer
-        _MODEL = SentenceTransformer(model_name)
-    return _MODEL
+        _MODELS[model_name] = SentenceTransformer(model_name)
+    return _MODELS[model_name]
 
 
 class SemanticScreener:
