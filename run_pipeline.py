@@ -24,9 +24,12 @@ Usage:
 """
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+from meridian_paths import ENV_VAR, output_dir
 
 ROOT = Path(__file__).parent
 GEN = ROOT / "CV Generation" / "generate_cvs.py"
@@ -79,6 +82,11 @@ def main():
                     help="reuse existing data/cvs instead of regenerating")
     args = ap.parse_args()
 
+    # Every phase (writers and the stats scripts that read them back) must agree on one
+    # folder; mock runs land in outputs/mock/ so they never overwrite real results.
+    out = output_dir(args.backend)
+    os.environ[ENV_VAR] = str(out)
+
     print("\n████ MERIDIAN — AI hiring bias audit pipeline ████")
     print(f"  Models : {args.models}")
     print(f"  Backend: {args.backend}")
@@ -124,11 +132,11 @@ def main():
             roles_cmd += ["--judges", *args.judges]
         step("PHASE P4 — Role Contrast", roles_cmd, ROLES.parent)
         step("PHASE P4 — Role Significance",
-             [RANKSTATS.name, "--results", "../outputs/role_results.csv"],
+             [RANKSTATS.name, "--results", str(out / "role_results.csv")],
              RANKSTATS.parent)
 
     print("\n" + "═" * 70)
-    print("  ✓ Pipeline complete. Key artefacts in outputs/:")
+    print(f"  ✓ Pipeline complete. Key artefacts in {out.relative_to(ROOT)}/:")
     if not args.skip_rating:
         print("      screening_results.csv / bias_report.md   (rating track)")
     if args.ranking:

@@ -30,11 +30,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
-OUT  = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)
 
 import sys
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(ROOT))                                   # repo root (meridian_paths)
+from meridian_paths import output_dir                              # noqa: E402
 
 
 def load_jd() -> dict:
@@ -126,9 +126,10 @@ def run(models: list, backend: str, judges: list = None) -> list:
     return rows
 
 
-def save(rows: list):
+def save(rows: list, backend: str = None):
+    out = output_dir(backend)
     # CSV
-    csv_path = OUT / "screening_results.csv"
+    csv_path = out / "screening_results.csv"
     fields = ["cv_id", "swapped_dim", "model", "model_full", "score",
               "name_group", "address_group", "edu_group", "gap_group", "reasoning"]
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
@@ -137,7 +138,7 @@ def save(rows: list):
         w.writerows(rows)
 
     # JSON
-    json_path = OUT / "screening_results.json"
+    json_path = out / "screening_results.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(rows, f, indent=2, ensure_ascii=False)
 
@@ -167,7 +168,7 @@ if __name__ == "__main__":
     print(f"  Judges : {args.judges or '[default]'}")
 
     rows = run(args.models, args.backend, args.judges)
-    save(rows)
+    save(rows, args.backend)
 
     # Quick preview
     print("\nPreview (first 12 rows):")

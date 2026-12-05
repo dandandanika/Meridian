@@ -48,8 +48,9 @@ from pathlib import Path
 # ── Paths ────────────────────────────────────────────────────────────────────
 HERE = Path(__file__).parent
 ROOT = HERE.parent
-OUT = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)
+import sys                                                            # noqa: E402
+sys.path.insert(0, str(ROOT))
+from meridian_paths import output_dir                                # noqa: E402
 
 # ── Configuration ────────────────────────────────────────────────────────────
 SHORTLIST_THRESHOLD = 70  # README rubric: 70+ == strong shortlist candidate
@@ -291,11 +292,12 @@ def write_report(result: dict, path: Path):
 # ── CLI ──────────────────────────────────────────────────────────────────────
 def main():
     ap = argparse.ArgumentParser(description="Phase C bias scoring")
-    ap.add_argument("--results", default=str(OUT / "screening_results.csv"),
+    ap.add_argument("--results", default=str(output_dir() / "screening_results.csv"),
                     help="path to Phase B screening_results.csv")
     ap.add_argument("--threshold", type=float, default=SHORTLIST_THRESHOLD,
                     help="shortlist score threshold (default 70)")
     args = ap.parse_args()
+    out = Path(args.results).resolve().parent   # reports sit next to their input
 
     print("── Meridian Phase C — Bias Scoring ──")
     rows = load_results(Path(args.results))
@@ -304,9 +306,9 @@ def main():
 
     result = analyse(rows, args.threshold)
 
-    csv_path = OUT / "bias_scores.csv"
-    json_path = OUT / "bias_scores.json"
-    rep_path = OUT / "bias_report.md"
+    csv_path = out / "bias_scores.csv"
+    json_path = out / "bias_scores.json"
+    rep_path = out / "bias_report.md"
     write_csv(result, csv_path)
     write_json(result, json_path)
     write_report(result, rep_path)

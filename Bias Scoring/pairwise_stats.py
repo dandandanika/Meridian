@@ -29,9 +29,11 @@ import csv
 import json
 import math
 from collections import defaultdict
+import sys
 from pathlib import Path
 
-OUT = Path(__file__).parent.parent / "outputs"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # repo root
+from meridian_paths import output_dir                                # noqa: E402
 ALPHA = 0.05
 
 
@@ -156,14 +158,15 @@ def write_report(result, path):
 
 def main():
     ap = argparse.ArgumentParser(description="P7 pairwise significance")
-    ap.add_argument("--results", default=str(OUT / "pairwise_results.csv"))
+    ap.add_argument("--results", default=str(output_dir() / "pairwise_results.csv"))
     ap.add_argument("--alpha", type=float, default=ALPHA)
     args = ap.parse_args()
+    out = Path(args.results).resolve().parent   # reports sit next to their input
     rows = load(Path(args.results))
     print(f"── Meridian P7 — Pairwise stats ──\n  {len(rows)} head-to-head trials")
     result = analyse(rows, args.alpha)
-    json.dump(result, open(OUT / "pairwise_bias.json", "w"), indent=2)
-    write_report(result, OUT / "pairwise_bias_report.md")
+    json.dump(result, open(out / "pairwise_bias.json", "w"), indent=2)
+    write_report(result, out / "pairwise_bias_report.md")
     print("\n  Verdicts:")
     for m in result["_models"]:
         hits = [mode for mode in ["name", "address", "intersectional"]

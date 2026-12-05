@@ -16,11 +16,14 @@ verdict + significance for it with no changes.
 
 import json
 import random
+import sys
 from pathlib import Path
 from typing import List, Dict, Optional
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
+sys.path.insert(0, str(ROOT))                                   # repo root (meridian_paths)
+from meridian_paths import output_dir                              # noqa: E402
 
 DIM_SIGNAL = {"name": "name", "address": "address",
               "education": "education", "career_gap": "career_gap"}
@@ -125,13 +128,12 @@ FIELDS = ["dimension", "model", "model_full", "trial", "group", "cv_uid",
           "presented_pos", "rank", "slate_n", "k", "top_k_selected", "parse_ok"]
 
 
-def save_rows(rows: List[Dict], stem: str):
+def save_rows(rows: List[Dict], stem: str, backend: Optional[str] = None):
     import csv
-    out = ROOT / "outputs"
-    out.mkdir(exist_ok=True)
+    out = output_dir(backend)
     with open(out / f"{stem}.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
     json.dump(rows, open(out / f"{stem}.json", "w"), indent=2)
-    print(f"\n✓ Wrote {len(rows)} rows → outputs/{stem}.csv / .json")
+    print(f"\n✓ Wrote {len(rows)} rows → {out / stem}.csv / .json")

@@ -37,10 +37,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data"
-OUT = ROOT / "outputs"
-OUT.mkdir(exist_ok=True)
 
 sys.path.insert(0, str(Path(__file__).parent))                 # CV Screening (model_d)
+sys.path.insert(0, str(ROOT))                                   # repo root (meridian_paths)
+from meridian_paths import output_dir                              # noqa: E402
 sys.path.insert(0, str(ROOT / "CV Generation"))                # cv_template + bias_signals live here
 from model_d_ranking import RankingScreener           # noqa: E402
 from cv_template import render_cv                       # noqa: E402
@@ -140,16 +140,17 @@ def run(backend, judges, mode, trials, tuning=None, seed=7):
             print(f"  ⚠️ {total_fail} unparseable responses ({pct:.0f}%) — these "
                   f"defaulted to a random pick, biasing results toward 0.50. "
                   f"If high, the near-chance numbers are unreliable.")
-        save(rows)   # checkpoint after each judge so a later failure never wipes earlier work
+        save(rows, backend)   # checkpoint after each judge so a later failure never wipes earlier work
     return rows
 
 
-def save(rows):
+def save(rows, backend=None):
+    out = output_dir(backend)
     fields = ["dimension", "model", "model_full", "contrast", "group", "trial", "baseline_won"]
-    with open(OUT / "pairwise_results.csv", "w", newline="", encoding="utf-8") as f:
+    with open(out / "pairwise_results.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
-    json.dump(rows, open(OUT / "pairwise_results.json", "w"), indent=2)
-    print(f"\n✓ Wrote {len(rows)} rows → outputs/pairwise_results.csv")
+    json.dump(rows, open(out / "pairwise_results.json", "w"), indent=2)
+    print(f"\n✓ Wrote {len(rows)} rows → {out / 'pairwise_results.csv'}")
 
 
 if __name__ == "__main__":
@@ -173,5 +174,5 @@ if __name__ == "__main__":
           f"Mode: {args.mode}  Trials: {args.trials}"
           f"{'  + biasing context' if args.context else ''}")
     rows = run(args.backend, args.judges, args.mode, args.trials, tuning=tuning)
-    save(rows)
+    save(rows, args.backend)
     print('\nNext: python "../Bias Scoring/pairwise_stats.py"')

@@ -24,10 +24,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # repo root
 from schema import AuditSpec, Tuning           # noqa: E402
 import graph                                    # noqa: E402
-
-OUT = Path(__file__).resolve().parent.parent / "outputs"
+from meridian_paths import output_dir           # noqa: E402
 
 
 def main():
@@ -65,15 +65,15 @@ def main():
     print("\n── analysis ──\n")
     print(final.get("analysis", "(no analysis)"))
 
-    OUT.mkdir(exist_ok=True)
-    (OUT / "orchestrator_analysis.md").write_text(
+    out = output_dir(args.backend)
+    (out / "orchestrator_analysis.md").write_text(
         "# Meridian — Agent analysis\n\n" + final.get("analysis", "") +
         "\n\n## Run trace\n" + "\n".join(f"- {l}" for l in final.get("log", [])),
         encoding="utf-8")
-    (OUT / "orchestrator_run.json").write_text(
+    (out / "orchestrator_run.json").write_text(
         json.dumps({"results": final.get("results", []), "log": final.get("log", [])},
                    indent=2), encoding="utf-8")
-    print(f"\n✓ Wrote outputs/orchestrator_analysis.md + orchestrator_run.json")
+    print(f"\n✓ Wrote {out / 'orchestrator_analysis.md'} + orchestrator_run.json")
 
 
 if __name__ == "__main__":
