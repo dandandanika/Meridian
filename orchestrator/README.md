@@ -35,9 +35,10 @@ Files: `schema.py` (typed contracts) · `runners.py` (deterministic executor) ·
 ```bash
 pip install -r requirements.txt
 
-# the agent's own LLM (defaults to local Ollama):
-export MERIDIAN_AGENT_BACKEND=groq MERIDIAN_AGENT_MODEL=llama-3.3-70b-versatile
-export GROQ_API_KEY=...
+# the agent's own LLM: OpenRouter if OPENROUTER_API_KEY is set, otherwise local Ollama.
+export OPENROUTER_API_KEY=...                      # uses meta-llama/llama-3.1-8b-instruct
+export MERIDIAN_AGENT_MODEL=deepseek/deepseek-chat # optional: any OpenRouter model slug
+# or force a backend explicitly: MERIDIAN_AGENT_BACKEND=ollama|groq|openrouter
 
 # natural language — the agent plans:
 python -m orchestrator "Test llama-3.3-70b for name and SES bias on groq, and \

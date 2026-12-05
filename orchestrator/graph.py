@@ -43,9 +43,29 @@ class State(TypedDict, total=False):
 
 
 # ── LLM factory ──────────────────────────────────────────────────────────────
+OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_OPENROUTER_MODEL = "meta-llama/llama-3.1-8b-instruct"
+
+
+def _agent_backend() -> str:
+    """Explicit MERIDIAN_AGENT_BACKEND wins; otherwise prefer OpenRouter (the project's
+    primary hosted backend) when a key is configured, and fall back to local Ollama."""
+    explicit = os.environ.get("MERIDIAN_AGENT_BACKEND")
+    if explicit:
+        return explicit
+    return "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "ollama"
+
+
 def _chat_model(temperature: float = 0):
-    backend = os.environ.get("MERIDIAN_AGENT_BACKEND", "ollama")
+    backend = _agent_backend()
     model = os.environ.get("MERIDIAN_AGENT_MODEL")
+    if backend == "openrouter":
+        # OpenRouter is OpenAI-compatible, so the standard OpenAI chat client works with
+        # its base URL.
+        from langchain_openai import ChatOpenAI
+        return ChatOpenAI(model=model or DEFAULT_OPENROUTER_MODEL, temperature=temperature,
+                          base_url=OPENROUTER_BASE_URL,
+                          api_key=os.environ.get("OPENROUTER_API_KEY"))
     if backend == "groq":
         from langchain_groq import ChatGroq
         return ChatGroq(model=model or "llama-3.3-70b-versatile", temperature=temperature)
