@@ -17,3 +17,22 @@ venv/
 webapp/frontend/node_modules/
 webapp/frontend/.next/
 webapp/backend/meridian.db
+.env.*
+!.env.example
+
+# Test / tooling caches
+.pytest_cache/
+.langgraph_api/
+.mypy_cache/
+.ruff_cache/
+
+# Office lock files
+~$*
+
+# Local databases and their backups
+*.db
+*.db.bak*
+*.sqlite
+
+# Private working notes, decks and plans (kept locally, never published)
+_private/
