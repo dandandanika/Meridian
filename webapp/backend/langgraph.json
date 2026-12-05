@@ -1,0 +1,8 @@
+{
+  "dependencies": ["."],
+  "env": ".env",
+  "graphs": {
+    "bias": "./bias_graph_studio.py:graph",
+    "monitor": "./monitor_graph_studio.py:graph"
+  }
+}
