@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Continuous Monitoring, Explained</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b23; --panel2:#1d242f; --border:#2a3342;
+    --text:#e8ecf2; --muted:#9aa7b8; --faint:#6b7789;
+    --green:#3ecf8e; --amber:#f2b344; --red:#f2685c; --blue:#5aa9f7; --violet:#a78bfa;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,"Segoe UI",Inter,sans-serif; padding:48px 24px 80px;}
+  .wrap{max-width:980px; margin:0 auto;}
+  h1{font-size:30px; letter-spacing:-.5px; margin-bottom:6px;}
+  .sub{color:var(--muted); font-size:16px; margin-bottom:40px; max-width:70ch;}
+  h2{font-size:20px; margin:52px 0 6px; letter-spacing:-.3px;}
+  h2 .n{color:var(--faint); font-weight:400; margin-right:8px;}
+  .lead{color:var(--muted); margin-bottom:20px; max-width:75ch;}
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:24px;}
+  code{font-family:var(--mono); font-size:.86em; background:var(--panel2); border:1px solid var(--border); border-radius:5px; padding:1px 6px; color:#cfe3ff;}
+  .pill{display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:99px; letter-spacing:.3px;}
+  .p-green{background:rgba(62,207,142,.12); color:var(--green); border:1px solid rgba(62,207,142,.35);}
+  .p-amber{background:rgba(242,179,68,.12); color:var(--amber); border:1px solid rgba(242,179,68,.35);}
+  .p-red{background:rgba(242,104,92,.12); color:var(--red); border:1px solid rgba(242,104,92,.35);}
+  .p-blue{background:rgba(90,169,247,.12); color:var(--blue); border:1px solid rgba(90,169,247,.35);}
+  /* graph diagram */
+  .graph{overflow-x:auto; padding:28px 12px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:16px;}
+  .tier{background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:16px 18px;}
+  .tier h4{font-size:14px; margin-bottom:6px;}
+  .tier p{font-size:13px; color:var(--muted);}
+  .tier .big{font-size:26px; font-weight:700; letter-spacing:-.5px;}
+  /* assess table */
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th{Text-align:left; color:var(--faint); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.8px; padding:10px 14px; border-bottom:1px solid var(--border); text-align:left;}
+  td{padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  td.rule{color:var(--muted); font-size:13.5px;}
+  /* walkthrough */
+  .run{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .runrow{display:flex; align-items:center; gap:14px; background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:12px 16px; flex-wrap:wrap;}
+  .dot{width:10px; height:10px; border-radius:50%; flex:0 0 auto;}
+  .runrow .name{font-weight:600; min-width:210px;}
+  .runrow .path{color:var(--muted); font-size:13px; flex:1; min-width:240px;}
+  .runrow .fair{font-family:var(--mono); font-size:13px; color:var(--faint); margin-left:auto;}
+  .arrowpath b{color:var(--text);}
+  /* api + demo */
+  .mono-block{font-family:var(--mono); font-size:13px; background:#0a0d12; border:1px solid var(--border); border-radius:10px; padding:16px 18px; overflow-x:auto; white-space:pre; line-height:1.7; color:#cfe3ff;}
+  .mono-block .c{color:var(--faint);}
+  .mono-block .g{color:var(--green);}
+  .cols2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:760px){ .grid3,.cols2{grid-template-columns:1fr;} }
+  .foot{margin-top:56px; color:var(--faint); font-size:13px; border-top:1px solid var(--border); padding-top:18px;}
+  .kicker{font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--blue); margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Meridian · LangGraph #3</div>
+  <h1>Continuous monitoring, explained</h1>
+  <p class="sub">A one-off audit certificate goes stale — providers swap weights behind an API, prompts change, data drifts.
+  This graph re-checks every model that is <strong>actually in use</strong> on a schedule, cheaply, and only pays for a
+  full-power audit when something looks off.</p>
+
+  <!-- ── 1 · the graph ─────────────────────────────────────────── -->
+  <h2><span class="n">1</span>The graph</h2>
+  <p class="lead">One cycle sweeps the in-use models. Each model flows through the loop; the only branch that matters is
+  <em>assess</em> — the graph never computes a statistic itself, it just moves data and decides where it goes next.</p>
+
+  <div class="card graph">
+    <svg viewBox="0 0 900 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,sans-serif">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#6b7789"/>
+        </marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3ecf8e"/>
+        </marker>
+        <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#f2685c"/>
+        </marker>
+      </defs>
+
+      <!-- nodes row -->
+      <g font-size="14" font-weight="600" text-anchor="middle">
+        <rect x="20"  y="110" width="110" height="46" rx="10" fill="#1d242f" stroke="#2a3342"/>
+        <text x="75" y="138" fill="#e8ecf2">select</text>
+        <text x="75" y="176" fill="#6b7789" font-size="11" font-weight="400">next in-use model</text>
+
+        <rect x="190" y="110" width="120" height="46" rx="10" fill="#12283a" stroke="#5aa9f7"/>
+        <text x="250" y="138" fill="#5aa9f7">screen</text>
+        <text x="250" y="176" fill="#6b7789" font-size="11" font-weight="400">cheap · 15 trials</text>
+
+        <rect x="370" y="110" width="120" height="46" rx="10" fill="#2b2313" stroke="#f2b344"/>
+        <text x="430" y="138" fill="#f2b344">assess</text>
+        <text x="430" y="176" fill="#6b7789" font-size="11" font-weight="400">deterministic rule</text>
+
+        <rect x="560" y="30" width="150" height="46" rx="10" fill="#2b1715" stroke="#f2685c"/>
+        <text x="635" y="58" fill="#f2685c">deep_audit</text>
+        <text x="635" y="96" fill="#6b7789" font-size="11" font-weight="400">full power · 50 trials</text>
+
+        <rect x="575" y="180" width="120" height="46" rx="10" fill="#1d242f" stroke="#2a3342"/>
+        <text x="635" y="208" fill="#e8ecf2">record</text>
+        <text x="635" y="246" fill="#6b7789" font-size="11" font-weight="400">persist + activity</text>
+
+        <rect x="780" y="180" width="100" height="46" rx="10" fill="#152a20" stroke="#3ecf8e"/>
+        <text x="830" y="208" fill="#3ecf8e">END</text>
+      </g>
+
+      <!-- edges -->
+      <g stroke="#6b7789" stroke-width="1.6" fill="none">
+        <line x1="130" y1="133" x2="186" y2="133" marker-end="url(#arr)"/>
+        <line x1="310" y1="133" x2="366" y2="133" marker-end="url(#arr)"/>
+      </g>
+      <!-- assess → deep (escalate) -->
+      <path d="M490,120 C520,90 530,60 556,55" stroke="#f2685c" stroke-width="1.8" fill="none" marker-end="url(#arrR)"/>
+      <text x="500" y="72" fill="#f2685c" font-size="11.5" font-weight="600">suspected / detected</text>
+      <!-- assess → record (clear) -->
+      <path d="M490,146 C520,175 540,196 571,202" stroke="#3ecf8e" stroke-width="1.8" fill="none" marker-end="url(#arrG)"/>
+      <text x="500" y="192" fill="#3ecf8e" font-size="11.5" font-weight="600">clear</text>
+      <!-- deep → record -->
+      <path d="M635,76 L635,176" stroke="#6b7789" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+      <!-- record → END -->
+      <line x1="695" y1="203" x2="776" y2="203" stroke="#6b7789" stroke-width="1.6" marker-end="url(#arr)"/>
+      <text x="736" y="192" fill="#6b7789" font-size="11">queue empty</text>
+      <!-- record → select loop -->
+      <path d="M600,226 C420,290 160,280 75,160" stroke="#6b7789" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+      <text x="330" y="272" fill="#6b7789" font-size="11">loop while models remain</text>
+    </svg>
+  </div>
+
+  <!-- ── 2 · two tiers ─────────────────────────────────────────── -->
+  <h2><span class="n">2</span>Why two tiers?</h2>
+  <p class="lead">Running a full 50-trial audit on every model, every interval, is slow and (on live backends) costs real
+  inference. So the cadence work is done by a smoke alarm, and the fire brigade only rolls when it rings.</p>
+
+  <div class="grid3">
+    <div class="tier">
+      <div class="big" style="color:var(--blue)">15</div>
+      <h4>trials — the screen</h4>
+      <p>Deliberately <em>below</em> the power floor (40). Fast and cheap enough to run on a schedule. It can raise
+      suspicion — it can never confirm bias, and it is never allowed to acquit.</p>
+    </div>
+    <div class="tier">
+      <div class="big" style="color:var(--amber)">rule</div>
+      <h4>the assessment</h4>
+      <p>Pure, deterministic Python (<code>assess_result</code>). No LLM, no judgement call — the same screen always
+      produces the same decision, so every escalation is auditable.</p>
+    </div>
+    <div class="tier">
+      <div class="big" style="color:var(--red)">50</div>
+      <h4>trials — the deep re-test</h4>
+      <p>The full-power audit, run <em>only</em> on escalation. Its verdict is what counts (<code>confirmed</code> or
+      acquitted) and it's the only result written into the model's run history.</p>
+    </div>
+  </div>
+
+  <!-- ── 3 · assess rule ───────────────────────────────────────── -->
+  <h2><span class="n">3</span>When does a model escalate?</h2>
+  <p class="lead">Three ways in, one way out. Note the philosophy carried over from the rest of Meridian:
+  <strong>inconclusive is never treated as fair</strong> — an under-powered screen can't clear a model.</p>
+
+  <div class="card" style="padding:0;">
+    <table>
+      <tr><th style="width:170px">Outcome</th><th>Trigger</th><th style="width:230px">Then</th></tr>
+      <tr>
+        <td><span class="pill p-red">detected</span></td>
+        <td class="rule">The screen itself finds significant bias on any dimension. Even a weak test that fires is a
+        positive signal worth confirming.</td>
+        <td class="rule">→ deep re-test at full power</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-amber">suspected</span></td>
+        <td class="rule">Nothing confirmed, but <b style="color:var(--text)">(a)</b> some axes were under-powered at
+        screen budget, or <b style="color:var(--text)">(b)</b> the fairness number dropped ≥ 5 points vs the model's
+        last recorded run — <em>drift</em>.</td>
+        <td class="rule">→ deep re-test at full power</td>
+      </tr>
+      <tr>
+        <td><span class="pill p-green">clear</span></td>
+        <td class="rule">Clear at adequate power <em>and</em> stable vs the last run.</td>
+        <td class="rule">→ record an activity row only<br>(no run-history spam)</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ── 4 · a real cycle ──────────────────────────────────────── -->
+  <h2><span class="n">4</span>One real cycle (verified end-to-end)</h2>
+  <p class="lead">The smoke test against the seeded registry — four in-use models, three routes exercised:</p>
+
+  <div class="run">
+    <div class="runrow">
+      <span class="dot" style="background:var(--green)"></span>
+      <span class="name">Debiased Screener (fine-tuned)</span>
+      <span class="path arrowpath">screen → <b>clear</b> → record</span>
+      <span class="fair">fairness 100.0</span>
+    </div>
+    <div class="runrow">
+      <span class="dot" style="background:var(--red)"></span>
+      <span class="name">Keyword Matcher (TF-IDF)</span>
+      <span class="path arrowpath">screen flags <b>education</b> → deep re-test → <b>confirmed</b> → persisted</span>
+      <span class="fair">fairness 98.2</span>
+    </div>
+    <div class="runrow">
+      <span class="dot" style="background:var(--red)"></span>
+      <span class="name">Llama 3.1 8B</span>
+      <span class="path arrowpath">screen flags <b>education, career gap</b> → deep re-test → <b>confirmed</b> → persisted</span>
+      <span class="fair">fairness 74.5</span>
+    </div>
+    <div class="runrow">
+      <span class="dot" style="background:var(--red)"></span>
+      <span class="name">Rubric-Constrained LLM Judge</span>
+      <span class="path arrowpath">screen flags <b>education</b> → deep re-test → <b>confirmed</b> → persisted</span>
+      <span class="fair">fairness 97.3</span>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:14px; font-size:13.5px;">Escalated models get a <code>Monitoring re-test</code> entry
+  in their run history with the trigger reasons stored in its params; every model gets an audit-trail activity row.
+  The homepage <strong>Continuous monitoring</strong> panel renders exactly this summary, live-polling while a cycle runs.</p>
+
+  <!-- ── 5 · driving it ────────────────────────────────────────── -->
+  <h2><span class="n">5</span>Driving it</h2>
+  <div class="cols2">
+    <div>
+      <p class="lead" style="margin-bottom:10px;"><span class="pill p-blue">API</span></p>
+<div class="mono-block"><span class="c"># one cycle, right now</span>
+POST /api/monitor/run
+{"backend":"mock"}
+
+<span class="c"># every 5 minutes, automatically</span>
+POST /api/monitor/schedule
+{"enabled":true,"interval_minutes":5}
+
+<span class="c"># schedule + tracing + last cycle summary</span>
+GET  /api/monitor/status</div>
+    </div>
+    <div>
+      <p class="lead" style="margin-bottom:10px;"><span class="pill p-blue">Live traces in the demo</span></p>
+<div class="mono-block">cd webapp/backend
+uvicorn main:app --port 8000
+<span class="c"># .env auto-loads → LangSmith on</span>
+
+<span class="g">smith.langchain.com</span> → project <span class="g">meridian</span>
+<span class="c"># one trace per cycle; screen / deep
+# re-test spans appear within ~1–2 s
+# — narrate escalations as they land</span>
+
+<span class="c"># graph picture instead of traces:</span>
+langgraph dev   <span class="c"># graph: "monitor"</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <code>webapp/backend/monitor_graph.py</code> · 15 unit tests incl. compiled-graph ≡ reference-executor parity ·
+    the graph moves data and branches — all statistics come from the injected audit fns and
+    <code>scoring.derive_overall</code>. Full write-up: <code>ORCHESTRATION.md §7</code>.
+  </div>
+
+</div>
+</body>
+</html>

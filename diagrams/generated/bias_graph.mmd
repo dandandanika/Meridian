@@ -1,0 +1,23 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	select(select)
+	run_audit(run_audit)
+	score(score)
+	explain(explain)
+	record(record)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> select;
+	explain --> record;
+	record -.-> __end__;
+	record -.-> select;
+	run_audit --> score;
+	score --> explain;
+	select --> run_audit;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

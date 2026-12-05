@@ -1,0 +1,19 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+    __start__([__start__]):::first
+    select("select<br/><i>pop next config from plan</i>")
+    run_audit("run_audit<br/><i>audit_fn — injected (real pipeline or seeded)</i>")
+    score("score<br/><i>scoring.derive_overall + engine.run_deltas</i>")
+    explain("explain<br/><i>grounded_explain — injected, grounded</i>")
+    record("record<br/><i>persist run · clear scratch</i>")
+    __end__([__end__]):::last
+    __start__ --> select;
+    select --> run_audit;
+    run_audit --> score;
+    score --> explain;
+    explain --> record;
+    record -. "configs remain" .-> select;
+    record -. "plan empty" .-> __end__;
+    classDef default fill:#eef0f6,stroke:#3A4A6B,color:#23211C
+    classDef first fill-opacity:0,stroke-dasharray:3
+    classDef last fill:#3A4A6B,color:#ffffff

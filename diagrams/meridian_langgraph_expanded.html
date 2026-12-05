@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — LangGraph Engines (expanded)</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2330; --muted:#6b7488; --line:#d9dee9;
+    --node:#6d5cf0; --det:#0ea5a4; --inj:#e0623a; --llm:#c65a8f; --persist:#3b82c4;
+    --chip:#f0f2f8; --shadow:0 1px 3px rgba(20,30,60,.08),0 6px 20px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.4}
+  .wrap{max-width:1300px;margin:0 auto;padding:32px 28px 56px}
+  header.top h1{font-size:26px;margin:0 0 4px;letter-spacing:-.4px}
+  header.top .sub{color:var(--muted);font-size:14px}
+  header.top .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;
+    text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#6d5cf0,#2fa4a0);
+    padding:3px 10px;border-radius:20px;margin-bottom:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:14px 4px 4px;font-size:12.5px;color:var(--muted)}
+  .legend .k{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:13px;height:13px;border-radius:4px;display:inline-block}
+  section{margin-top:26px}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
+  .sec-h .n{font-size:12px;font-weight:700;color:#fff;width:22px;height:22px;border-radius:6px;
+    display:inline-flex;align-items:center;justify-content:center}
+  .sec-h h2{font-size:18px;margin:0;letter-spacing:-.2px}
+  .sec-h .path{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--muted);margin-left:auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px}
+  svg.diagram{display:block;width:100%;height:auto}
+  .foot{font-size:12.5px;color:var(--muted);margin-top:14px;line-height:1.65}
+  .foot code{background:var(--chip);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+  .foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="tag">Meridian · UBS TTP</span>
+    <h1>LangGraph Engines — expanded</h1>
+    <div class="sub">The two <code style="font-family:ui-monospace">StateGraph</code>s that run Meridian: the in-app <b>reduce-bias</b> loop and the standalone <b>orchestrator agent</b>. Both share one rule — the LLM plans &amp; explains, deterministic code owns every number.</div>
+  </header>
+
+  <div class="legend">
+    <span class="k"><span class="sw" style="background:var(--node)"></span>Graph node</span>
+    <span class="k"><span class="sw" style="background:var(--det)"></span>Deterministic (math / rules)</span>
+    <span class="k"><span class="sw" style="background:var(--inj)"></span>Injected dependency</span>
+    <span class="k"><span class="sw" style="background:var(--llm)"></span>LLM call (+ fallback)</span>
+    <span class="k"><span class="sw" style="background:var(--persist)"></span>Persistence</span>
+    <span class="k"><svg width="40" height="10"><line x1="2" y1="5" x2="38" y2="5" stroke="#5b6478" stroke-width="2.2"/></svg>edge</span>
+    <span class="k"><svg width="40" height="10"><line x1="2" y1="5" x2="38" y2="5" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="6 4"/></svg>conditional edge</span>
+  </div>
+
+  <!-- ========================= GRAPH 1 ========================= -->
+  <section>
+    <div class="sec-h"><span class="n" style="background:var(--node)">1</span>
+      <h2>Reduce-Bias StateGraph</h2>
+      <span class="path">webapp/backend/bias_graph.py · run_plan(use_langgraph=True)</span></div>
+    <div class="card">
+      <svg class="diagram" viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg"
+           font-family="-apple-system,Segoe UI,Inter,Arial,sans-serif">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#5b6478"/></marker>
+          <marker id="a1c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6"/></marker>
+          <marker id="a1o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#e0623a"/></marker>
+          <style>
+            .nt{font-size:14px;font-weight:800;fill:#20283a}
+            .ns{font-size:11px;fill:#5a6377}
+            .nc{font-size:11px;fill:#48506a}
+            .tagx{font-size:9px;font-weight:800;letter-spacing:.4px;fill:#fff}
+            .plbl{font-size:11px;font-weight:700;fill:#6b4bd8}
+            .pnl{fill:#fbfcfe;stroke:#e6eaf2}
+            .pnlh{font-size:12px;font-weight:800;letter-spacing:.4px}
+            .fld{font-size:11px;fill:#2a3142;font-family:ui-monospace,Menlo,Consolas,monospace}
+            .fnote{font-size:10.5px;fill:#7a8296}
+          </style>
+        </defs>
+
+        <!-- START -->
+        <rect x="150" y="30" width="220" height="30" rx="15" fill="none" stroke="#9aa3b5" stroke-dasharray="3 3"/>
+        <text x="260" y="50" text-anchor="middle" class="ns" font-weight="700">START · initial BiasState</text>
+        <line x1="260" y1="60" x2="260" y2="78" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a1)"/>
+
+        <!-- select -->
+        <rect x="120" y="80" width="280" height="66" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="120" y="80" width="6" height="66" rx="3" fill="var(--node)"/>
+        <text class="nt" x="140" y="104">select</text>
+        <rect x="300" y="90" width="90" height="16" rx="8" fill="#eef0f6"/><text x="345" y="102" text-anchor="middle" class="nc" font-weight="700">router prep</text>
+        <text class="ns" x="140" y="122">pop plan[0] → current</text>
+        <text class="ns" x="140" y="138">plan ← plan[1:]</text>
+        <line x1="260" y1="146" x2="260" y2="166" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a1)"/>
+
+        <!-- run_audit -->
+        <rect x="120" y="168" width="280" height="66" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="120" y="168" width="6" height="66" rx="3" fill="var(--inj)"/>
+        <text class="nt" x="140" y="192">run_audit</text>
+        <rect x="300" y="178" width="90" height="16" rx="8" fill="var(--inj)"/><text x="345" y="190" text-anchor="middle" class="tagx">INJECTED</text>
+        <text class="ns" x="140" y="210">audit_fn(model_id, current)</text>
+        <text class="ns" x="140" y="226">→ current_verdicts</text>
+        <line x1="260" y1="234" x2="260" y2="254" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a1)"/>
+
+        <!-- score -->
+        <rect x="120" y="256" width="280" height="66" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="120" y="256" width="6" height="66" rx="3" fill="var(--det)"/>
+        <text class="nt" x="140" y="280">score</text>
+        <rect x="292" y="266" width="98" height="16" rx="8" fill="var(--det)"/><text x="341" y="278" text-anchor="middle" class="tagx">DETERMINISTIC</text>
+        <text class="ns" x="140" y="298">scoring.derive_overall(verdicts)</text>
+        <text class="ns" x="140" y="314">engine.run_deltas(vs baseline)</text>
+        <line x1="260" y1="322" x2="260" y2="342" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a1)"/>
+
+        <!-- explain -->
+        <rect x="120" y="344" width="280" height="66" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="120" y="344" width="6" height="66" rx="3" fill="var(--llm)"/>
+        <text class="nt" x="140" y="368">explain</text>
+        <rect x="286" y="354" width="104" height="16" rx="8" fill="var(--llm)"/><text x="338" y="366" text-anchor="middle" class="tagx">INJECTED · LLM</text>
+        <text class="ns" x="140" y="386">explain_fn = grounded_explain</text>
+        <text class="ns" x="140" y="402">→ validated prose (or fallback)</text>
+        <line x1="260" y1="410" x2="260" y2="430" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a1)"/>
+
+        <!-- record -->
+        <rect x="120" y="432" width="280" height="72" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="120" y="432" width="6" height="72" rx="3" fill="var(--persist)"/>
+        <text class="nt" x="140" y="456">record</text>
+        <rect x="298" y="442" width="92" height="16" rx="8" fill="var(--persist)"/><text x="344" y="454" text-anchor="middle" class="tagx">PERSIST</text>
+        <text class="ns" x="140" y="474">record_fn → db.add_run(rec)</text>
+        <text class="ns" x="140" y="490">completed += rec · clear scratch</text>
+
+        <!-- conditional out of record -->
+        <!-- plan empty -> END -->
+        <line x1="260" y1="504" x2="260" y2="536" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a1c)"/>
+        <rect x="266" y="510" width="84" height="16" rx="3" fill="#fff" opacity=".9"/>
+        <text class="plbl" x="270" y="522">plan empty</text>
+        <rect x="150" y="540" width="220" height="30" rx="15" fill="#3A4A6B"/>
+        <text x="260" y="560" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">END · return completed[]</text>
+
+        <!-- loop back record -> select ("configs remain") -->
+        <path d="M120 468 H70 V113 H120" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a1c)"/>
+        <rect x="18" y="282" width="96" height="34" rx="4" fill="#fff" opacity=".92"/>
+        <text class="plbl" x="26" y="296">route():</text>
+        <text class="plbl" x="26" y="310">configs remain</text>
+
+        <!-- ============ RIGHT: STATE + NOTES ============ -->
+        <!-- BiasState schema -->
+        <rect class="pnl" x="470" y="30" width="360" height="330" rx="12"/>
+        <text class="pnlh" x="488" y="54" fill="var(--node)">BiasState  (TypedDict)</text>
+        <line x1="488" y1="62" x2="812" y2="62" stroke="#e6eaf2"/>
+        <text class="fld" x="488" y="84">model_id</text><text class="fnote" x="812" y="84" text-anchor="end">str</text>
+        <text class="fld" x="488" y="104">baseline</text><text class="fnote" x="812" y="104" text-anchor="end">{verdicts, overall} — for deltas</text>
+        <text class="fld" x="488" y="124">plan</text><text class="fnote" x="812" y="124" text-anchor="end">queue of {label, params}</text>
+        <text class="fld" x="488" y="144">completed</text><text class="fnote" x="812" y="144" text-anchor="end">accumulated run records</text>
+        <text class="fld" x="488" y="164">explain_backend</text><text class="fnote" x="812" y="164" text-anchor="end">mock │ openrouter │ ollama</text>
+        <text class="fld" x="488" y="184">explain_model</text><text class="fnote" x="812" y="184" text-anchor="end">str │ None</text>
+        <line x1="488" y1="198" x2="812" y2="198" stroke="#eef0f6" stroke-dasharray="3 3"/>
+        <text class="fnote" x="488" y="216" font-weight="700" fill="#8a7ae0">per-iteration scratch (cleared in record)</text>
+        <text class="fld" x="488" y="236">current</text><text class="fnote" x="812" y="236" text-anchor="end">config being processed</text>
+        <text class="fld" x="488" y="256">current_verdicts</text><text class="fnote" x="812" y="256" text-anchor="end">from run_audit</text>
+        <text class="fld" x="488" y="276">current_overall</text><text class="fnote" x="812" y="276" text-anchor="end">from score</text>
+        <text class="fld" x="488" y="296">current_deltas</text><text class="fnote" x="812" y="296" text-anchor="end">per-dim deltas vs baseline</text>
+        <text class="fld" x="488" y="316">current_explanation</text><text class="fnote" x="812" y="316" text-anchor="end">from explain</text>
+        <text class="fnote" x="488" y="344">each node returns a PARTIAL state update → merged</text>
+
+        <!-- injected deps -->
+        <rect class="pnl" x="850" y="30" width="410" height="150" rx="12"/>
+        <text class="pnlh" x="868" y="54" fill="var(--inj)">Injected dependencies</text>
+        <line x1="868" y1="62" x2="1242" y2="62" stroke="#e6eaf2"/>
+        <text class="fld" x="868" y="84">audit_fn(model_id, cfg)</text>
+        <text class="fnote" x="884" y="100">real pipeline_runner audit · or seeded verdicts</text>
+        <text class="fld" x="868" y="122">explain_fn(overall, verdicts, deltas, …)</text>
+        <text class="fnote" x="884" y="138">explanation.grounded_explain — validated LLM</text>
+        <text class="fld" x="868" y="160">record_fn(model_id, rec)</text>
+        <!-- invariant -->
+        <rect x="850" y="196" width="410" height="80" rx="12" fill="#eef7f5" stroke="#bfe5df"/>
+        <text class="pnlh" x="868" y="220" fill="#0b8f7f">Invariant</text>
+        <text class="fnote" x="868" y="240" fill="#2a3142">The graph only MOVES data &amp; decides to branch.</text>
+        <text class="fnote" x="868" y="256" fill="#2a3142">scoring.py / engine.py compute every number;</text>
+        <text class="fnote" x="868" y="272" fill="#2a3142">explanation.py rejects any invented statistic.</text>
+        <!-- dual runtime -->
+        <rect x="850" y="292" width="410" height="68" rx="12" fill="#f3f0ff" stroke="#d9cffb"/>
+        <text class="pnlh" x="868" y="316" fill="#6b4bd8">Dual runtime</text>
+        <text class="fnote" x="868" y="334" fill="#2a3142">compiled LangGraph (recursion_limit=100)</text>
+        <text class="fnote" x="868" y="350" fill="#2a3142">≡ reference executor if use_langgraph=False / no LangGraph</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========================= GRAPH 2 ========================= -->
+  <section>
+    <div class="sec-h"><span class="n" style="background:var(--llm)">2</span>
+      <h2>Orchestrator Agent StateGraph</h2>
+      <span class="path">orchestrator/graph.py · run(request, specs, budget=6)</span></div>
+    <div class="card">
+      <svg class="diagram" viewBox="0 0 1280 470" xmlns="http://www.w3.org/2000/svg"
+           font-family="-apple-system,Segoe UI,Inter,Arial,sans-serif">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#5b6478"/></marker>
+          <marker id="a2c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#8b5cf6"/></marker>
+        </defs>
+
+        <!-- START -->
+        <rect x="40" y="150" width="120" height="30" rx="15" fill="none" stroke="#9aa3b5" stroke-dasharray="3 3"/>
+        <text x="100" y="170" text-anchor="middle" class="ns" font-weight="700" font-size="11">START</text>
+        <line x1="160" y1="165" x2="196" y2="165" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a2)"/>
+
+        <!-- plan -->
+        <rect x="198" y="118" width="260" height="94" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="198" y="118" width="6" height="94" rx="3" fill="var(--llm)"/>
+        <text class="nt" x="218" y="142">plan</text>
+        <rect x="366" y="126" width="84" height="16" rx="8" fill="var(--llm)"/><text x="408" y="138" text-anchor="middle" class="tagx">LLM · fallback</text>
+        <text class="ns" x="218" y="162">LLM → structured Plan(specs)</text>
+        <text class="ns" x="218" y="178">explicit specs → skip LLM</text>
+        <text class="fnote" x="218" y="196">fallback: pairwise/all @ 50 trials</text>
+        <line x1="458" y1="165" x2="496" y2="165" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a2)"/>
+
+        <!-- execute -->
+        <rect x="498" y="118" width="270" height="94" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="498" y="118" width="6" height="94" rx="3" fill="var(--det)"/>
+        <text class="nt" x="518" y="142">execute</text>
+        <rect x="666" y="126" width="98" height="16" rx="8" fill="var(--det)"/><text x="715" y="138" text-anchor="middle" class="tagx">DETERMINISTIC</text>
+        <text class="ns" x="518" y="162">pop spec → runners.run_audit</text>
+        <text class="ns" x="518" y="178">append AuditResult · budget − 1</text>
+        <text class="fnote" x="518" y="196">adaptive: underpowered → queue retry@2×</text>
+
+        <!-- self-loop on execute (adaptive re-run) -->
+        <path d="M560 118 C560 66 706 66 706 118" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a2c)"/>
+        <rect x="566" y="60" width="140" height="16" rx="3" fill="#fff" opacity=".92"/>
+        <text class="plbl" x="574" y="72">queue &amp; budget &gt; 0</text>
+
+        <!-- execute -> analyze -->
+        <line x1="768" y1="165" x2="806" y2="165" stroke="#8b5cf6" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#a2c)"/>
+        <rect x="770" y="140" width="40" height="16" rx="3" fill="#fff" opacity=".92"/>
+        <text class="plbl" x="775" y="152">done</text>
+
+        <!-- analyze -->
+        <rect x="808" y="118" width="260" height="94" rx="12" fill="#fff" stroke="var(--node)" stroke-width="1.6"/>
+        <rect x="808" y="118" width="6" height="94" rx="3" fill="var(--llm)"/>
+        <text class="nt" x="828" y="142">analyze</text>
+        <rect x="976" y="126" width="84" height="16" rx="8" fill="var(--llm)"/><text x="1018" y="138" text-anchor="middle" class="tagx">LLM · fallback</text>
+        <text class="ns" x="828" y="162">LLM (temp 0.2) → grounded</text>
+        <text class="ns" x="828" y="178">analysis from real AuditResults</text>
+        <text class="fnote" x="828" y="196">fallback: raw findings dump</text>
+        <line x1="1068" y1="165" x2="1104" y2="165" stroke="#5b6478" stroke-width="2.2" marker-end="url(#a2)"/>
+
+        <!-- END -->
+        <rect x="1106" y="150" width="120" height="30" rx="15" fill="#3A4A6B"/>
+        <text x="1166" y="170" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">END</text>
+
+        <!-- should_continue label -->
+        <text class="plbl" x="633" y="236" text-anchor="middle" font-style="italic">should_continue(state)</text>
+
+        <!-- ============ STATE PANEL (bottom) ============ -->
+        <rect class="pnl" x="40" y="272" width="600" height="176" rx="12"/>
+        <text class="pnlh" x="58" y="296" fill="var(--node)">State  (TypedDict)</text>
+        <line x1="58" y1="304" x2="622" y2="304" stroke="#e6eaf2"/>
+        <text class="fld" x="58" y="326">request</text><text class="fnote" x="622" y="326" text-anchor="end">natural-language ask</text>
+        <text class="fld" x="58" y="346">defaults</text><text class="fnote" x="622" y="346" text-anchor="end">{backend, model} the planner prefers</text>
+        <text class="fld" x="58" y="366">queue</text><text class="fnote" x="622" y="366" text-anchor="end">AuditSpec dicts (remaining)</text>
+        <text class="fld" x="58" y="386">results</text><text class="fnote" x="622" y="386" text-anchor="end">AuditResult dicts (accumulated)</text>
+        <text class="fld" x="58" y="406">budget</text><text class="fnote" x="622" y="406" text-anchor="end">max remaining audits (bounds the loop)</text>
+        <text class="fld" x="58" y="426">log · analysis</text><text class="fnote" x="622" y="426" text-anchor="end">human trace · final write-up</text>
+
+        <!-- robustness panel -->
+        <rect x="660" y="272" width="290" height="176" rx="12" fill="#fdf6fa" stroke="#f0d9e6"/>
+        <text class="pnlh" x="678" y="296" fill="var(--llm)">Robustness</text>
+        <line x1="678" y1="304" x2="932" y2="304" stroke="#f0d9e6"/>
+        <text class="fnote" x="678" y="324" fill="#2a3142">• every LLM call has a deterministic fallback</text>
+        <text class="fnote" x="678" y="344" fill="#2a3142">• budget bounds the loop; recursion_limit</text>
+        <text class="fnote" x="694" y="360" fill="#2a3142">= budget·2 + 10</text>
+        <text class="fnote" x="678" y="380" fill="#2a3142">• bad spec → AuditResult.error, not a crash</text>
+        <text class="fnote" x="678" y="400" fill="#2a3142">• retry caps at 200 trials, once per spec</text>
+        <text class="fnote" x="678" y="424" fill="#8a93a6">LLM: Ollama (llama3.1:8b) │ Groq</text>
+        <text class="fnote" x="678" y="440" fill="#8a93a6">via MERIDIAN_AGENT_BACKEND / _MODEL</text>
+
+        <!-- runner panel -->
+        <rect x="970" y="272" width="256" height="176" rx="12" fill="#eef7f5" stroke="#bfe5df"/>
+        <text class="pnlh" x="988" y="296" fill="#0b8f7f">execute → runners.run_audit</text>
+        <line x1="988" y1="304" x2="1208" y2="304" stroke="#bfe5df"/>
+        <text class="fnote" x="988" y="324" fill="#2a3142">deterministic half of the agent:</text>
+        <text class="fnote" x="988" y="344" fill="#2a3142">validated AuditSpec → real</text>
+        <text class="fnote" x="988" y="360" fill="#2a3142">CV-screening + bias-scoring run</text>
+        <text class="fnote" x="988" y="384" fill="#2a3142">returns AuditResult {summary,</text>
+        <text class="fnote" x="988" y="400" fill="#2a3142">underpowered, failure_rate, …}</text>
+        <text class="fnote" x="988" y="424" fill="#8a93a6">the LLM never computes a statistic —</text>
+        <text class="fnote" x="988" y="440" fill="#8a93a6">it only plans specs &amp; narrates results</text>
+      </svg>
+    </div>
+  </section>
+
+  <div class="foot">
+    <b>Two graphs, one contract.</b> The <b>reduce-bias StateGraph</b> is embedded in the webapp: <code>run_plan()</code> walks a plan of configurations through <code>select → run_audit → score → explain → record</code>, looping back via a conditional edge (<code>route()</code>) while configs remain, then returns the recorded runs. Every dependency is injected, so the same node functions run under the compiled LangGraph <i>or</i> an identical reference executor — the orchestration logic stays unit-tested even without the LangGraph runtime. The <b>orchestrator agent</b> is a standalone CLI planner: <code>plan → execute → analyze</code>, where <code>execute</code> self-loops (a budget-bounded, adaptive re-run when a result is underpowered) before <code>should_continue()</code> hands off to <code>analyze</code>. In both, the LLM is confined to <b>planning specs</b> and <b>narrating grounded prose</b>; <code>scoring.py</code>, <code>engine.py</code>, and <code>runners.py</code> own every number, and each LLM call degrades to a deterministic fallback.
+  </div>
+
+</div>
+</body>
+</html>

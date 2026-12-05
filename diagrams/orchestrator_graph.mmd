@@ -1,0 +1,15 @@
+%%{init: {'flowchart': {'curve': 'linear'}}}%%
+graph TD;
+    __start__([__start__]):::first
+    plan("plan<br/><i>LLM → validated AuditSpec queue (deterministic fallback)</i>")
+    execute("execute<br/><i>run one audit · adaptive +1 re-run if underpowered</i>")
+    analyze("analyze<br/><i>LLM → grounded analysis from real results</i>")
+    __end__([__end__]):::last
+    __start__ --> plan;
+    plan --> execute;
+    execute -. "queue &amp; budget &gt; 0" .-> execute;
+    execute -. "done" .-> analyze;
+    analyze --> __end__;
+    classDef default fill:#eef0f6,stroke:#3A4A6B,color:#23211C
+    classDef first fill-opacity:0,stroke-dasharray:3
+    classDef last fill:#3A4A6B,color:#ffffff
