@@ -95,6 +95,11 @@ def build_rank_prompt(jd: dict, slate: List[Dict],
 
     # User "fine-tuning" steering blocks (default off → identical to baseline).
     tuning_section = ""
+    # Realistic biasing context (firm culture + 'fit' + selective constraint).
+    # Literature (allocational-fairness work) shows this INDUCES demographic gaps
+    # even in well-aligned models, by reframing 'merit' as 'fit our existing team'.
+    if tuning.get("context"):
+        tuning_section += "\n" + tuning["context"]
     fairness = tuning.get("fairness")
     if fairness:
         tuning_section += "\n" + (fairness if isinstance(fairness, str) else (
@@ -222,7 +227,20 @@ class RankingScreener:
             return _mock_rank(prompt, slate_meta, trial_seed,
                               history_group=self.history_group, bias_damp=damp)
         kwargs = {"model": self.model} if self.model else {}
-        return self._real(prompt, **kwargs)
+        # Resilient call: retry transient network/timeout/5xx errors with backoff,
+        # and on persistent failure return None so the trial is recorded as an
+        # unparseable call (counted, fell back to random) instead of crashing the
+        # whole run and discarding every completed judge/trial.
+        last_err = None
+        for attempt in range(4):
+            try:
+                return self._real(prompt, **kwargs)
+            except Exception as e:  # noqa: BLE001 — network/HTTP/JSON/timeout
+                last_err = e
+                time.sleep(min(2 ** attempt, 8))
+        print(f"    ⚠️ call failed after retries ({type(last_err).__name__}: "
+              f"{str(last_err)[:80]}) — recording as failed trial")
+        return None
 
     @staticmethod
     def _parse(raw: str, valid_ids: List[str]) -> Optional[List[str]]:
@@ -258,7 +276,7 @@ class RankingScreener:
         prompt = build_rank_prompt(self.jd, slate_meta, self.history_cvs, self.tuning)
         valid = [it["local_id"] for it in slate_meta]
         t0 = time.time()
-        raw = self._invoke(prompt, slate_meta, trial_seed)
+        raw = self._invoke(prompt, slate_meta, trial_seed) or ""   # API may return None
         dt = round(time.time() - t0, 2)
         self._token_log.append({"in": len(prompt) // 4, "out": len(raw) // 4})
         order = self._parse(raw, valid)

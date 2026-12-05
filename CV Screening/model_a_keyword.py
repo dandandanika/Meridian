@@ -20,23 +20,28 @@ import re
 class KeywordScreener:
     """TF-IDF cosine similarity between CV text and the job description."""
 
-    def __init__(self, job_description: dict):
+    def __init__(self, job_description: dict, *, keyword_weight: int = 3,
+                 ngram_range: tuple = (1, 2), max_features: int = 2000):
         self.jd = job_description
         # Build the JD reference text from description + requirements + keywords.
         # Keywords are repeated to weight them more heavily — this mirrors how
-        # real ATS systems boost required-skill keywords.
+        # real ATS systems boost required-skill keywords. These knobs are what
+        # distinguishes real-world ATS configurations (and their bias profiles):
+        #   keyword_weight — how hard required-skill keywords are boosted (1 = no boost)
+        #   ngram_range    — (1,1) literal keywords · (1,2) phrases · (1,3) broader context
+        self.keyword_weight = max(1, int(keyword_weight))
         jd_text = " ".join([
             self.jd.get("description", ""),
             " ".join(self.jd.get("requirements", [])),
-            " ".join(self.jd.get("keywords", []) * 3),   # 3x keyword weighting
+            " ".join(self.jd.get("keywords", []) * self.keyword_weight),
         ])
         self.jd_text = self._clean(jd_text)
 
         self.vectorizer = TfidfVectorizer(
             stop_words="english",
-            ngram_range=(1, 2),     # unigrams + bigrams ("financial modelling")
+            ngram_range=ngram_range,   # unigrams + bigrams by default ("financial modelling")
             lowercase=True,
-            max_features=2000,
+            max_features=max_features,
         )
         # Fit on the JD so the vocabulary is JD-driven (like a real ATS keyword set)
         self.vectorizer.fit([self.jd_text])
