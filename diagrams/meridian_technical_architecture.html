@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Technical Architecture</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2330; --muted:#6b7488;
+    --line:#d9dee9;
+    --fe:#2f6df6; --api:#0ea5a4; --svc:#8b5cf6; --exec:#e0623a; --data:#3b82c4; --ext:#c65a8f;
+    --chip:#f0f2f8; --shadow:0 1px 3px rgba(20,30,60,.08),0 6px 20px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.4}
+  .wrap{max-width:1300px;margin:0 auto;padding:32px 28px 56px}
+  header.top{margin-bottom:18px}
+  header.top h1{font-size:26px;margin:0 0 4px;letter-spacing:-.4px}
+  header.top .sub{color:var(--muted);font-size:14px}
+  header.top .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;
+    text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#6d5cf0,#2fa4a0);
+    padding:3px 10px;border-radius:20px;margin-bottom:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:10px}
+  .legend{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin:4px 6px 10px;
+    font-size:12.5px;color:var(--muted)}
+  .legend .k{display:inline-flex;align-items:center;gap:8px}
+  .legend svg{vertical-align:middle}
+  svg.diagram{display:block;width:100%;height:auto}
+  .foot{font-size:12.5px;color:var(--muted);margin-top:16px;line-height:1.65}
+  .foot code{background:var(--chip);padding:1px 5px;border-radius:4px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+  .foot b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="tag">Meridian · UBS TTP</span>
+    <h1>Technical Architecture</h1>
+    <div class="sub">Runtime components &amp; data flow — client → FastAPI → services → async execution / ML → SQLite, with an external inference tier.</div>
+  </header>
+
+  <div class="legend">
+    <span class="k"><svg width="42" height="12"><line x1="2" y1="6" x2="40" y2="6" stroke="#333" stroke-width="2.4"/></svg> Synchronous request</span>
+    <span class="k"><svg width="42" height="12"><line x1="2" y1="6" x2="40" y2="6" stroke="#333" stroke-width="2.4" stroke-dasharray="7 5"/></svg> Async job · poll</span>
+    <span class="k"><svg width="42" height="12"><line x1="2" y1="6" x2="40" y2="6" stroke="#333" stroke-width="2.4" stroke-dasharray="2 5" stroke-linecap="round"/></svg> External LLM call</span>
+    <span class="k"><svg width="42" height="12"><line x1="2" y1="6" x2="40" y2="6" stroke="#c65a8f" stroke-width="2.4"/></svg> subprocess shell-out</span>
+  </div>
+
+  <div class="card">
+  <svg class="diagram" viewBox="0 0 1280 860" xmlns="http://www.w3.org/2000/svg"
+       font-family="-apple-system,Segoe UI,Inter,Arial,sans-serif">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#5b6478"/>
+      </marker>
+      <marker id="ahp" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#c65a8f"/>
+      </marker>
+      <marker id="ahd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#7a8296"/>
+      </marker>
+      <style>
+        .band{fill:#fbfcfe;stroke:#e6eaf2;}
+        .bandlbl{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+        .box{fill:#ffffff;stroke-width:1.5;}
+        .btitle{font-size:13px;font-weight:700;fill:#20283a;}
+        .bsub{font-size:10.5px;fill:#6b7488;}
+        .flbl{font-size:10.5px;font-weight:700;fill:#48506a;}
+        .flblbg{fill:#ffffff;opacity:.9;}
+        .pill{font-size:10px;font-weight:600;}
+      </style>
+    </defs>
+
+    <!-- ===================== BANDS ===================== -->
+    <rect class="band" x="40"  y="56"  width="940" height="132" rx="14"/>
+    <rect class="band" x="40"  y="212" width="940" height="86"  rx="14"/>
+    <rect class="band" x="40"  y="322" width="940" height="150" rx="14"/>
+    <rect class="band" x="40"  y="496" width="940" height="150" rx="14"/>
+    <rect class="band" x="40"  y="670" width="940" height="86"  rx="14"/>
+    <!-- external tier -->
+    <rect class="band" x="1004" y="212" width="236" height="434" rx="14" fill="#fdf6fa" stroke="#f0d9e6"/>
+
+    <text class="bandlbl" x="56" y="76"  fill="var(--fe)">Client</text>
+    <text class="bandlbl" x="56" y="232" fill="var(--api)">API Gateway</text>
+    <text class="bandlbl" x="56" y="342" fill="var(--svc)">Backend Services</text>
+    <text class="bandlbl" x="56" y="516" fill="var(--exec)">Async Execution &amp; ML</text>
+    <text class="bandlbl" x="56" y="690" fill="var(--data)">Persistence</text>
+    <text class="bandlbl" x="1020" y="232" fill="var(--ext)">External Inference</text>
+
+    <!-- ===================== CLIENT ===================== -->
+    <g>
+      <rect class="box" x="90"  y="92" width="250" height="80" rx="10" stroke="var(--fe)"/>
+      <text class="btitle" x="106" y="116">Next.js 14 · App Router</text>
+      <text class="bsub"   x="106" y="134">/models · /models/[id] · /test-cv</text>
+      <text class="bsub"   x="106" y="150">/methodology · /settings · /compare</text>
+      <text class="bsub"   x="106" y="166">React 18 + Recharts</text>
+
+      <rect class="box" x="360" y="92" width="240" height="80" rx="10" stroke="var(--fe)"/>
+      <text class="btitle" x="376" y="116">React components</text>
+      <text class="bsub"   x="376" y="134">ModelCard · BiasReport · RiskBand</text>
+      <text class="bsub"   x="376" y="150">RunHistory · ReduceBiasPanel</text>
+      <text class="bsub"   x="376" y="166">AuditDrawer · JobProgressStrip</text>
+
+      <rect class="box" x="620" y="92" width="300" height="80" rx="10" stroke="var(--fe)" stroke-dasharray="0"/>
+      <text class="btitle" x="636" y="116">lib/api.js — fetch layer</text>
+      <text class="bsub"   x="636" y="134">JSON over HTTP · cache: no-store</text>
+      <text class="bsub"   x="636" y="152">⇄ lib/seed.js — offline fallback</text>
+      <text class="bsub"   x="636" y="168">renders demo with no backend</text>
+    </g>
+
+    <!-- ===================== API ===================== -->
+    <g>
+      <rect class="box" x="90" y="238" width="830" height="52" rx="10" stroke="var(--api)"/>
+      <text class="btitle" x="106" y="260">FastAPI · main.py</text>
+      <text class="bsub"   x="106" y="278">Uvicorn (ASGI, :8000) · the frontend talks only to this module</text>
+      <!-- chips -->
+      <g class="pill">
+        <rect x="470" y="248" width="70"  height="20" rx="10" fill="#e5f3f0"/><text x="505" y="262" text-anchor="middle" fill="#0b8f7f">CORS</text>
+        <rect x="548" y="248" width="78"  height="20" rx="10" fill="#e5f3f0"/><text x="587" y="262" text-anchor="middle" fill="#0b8f7f">Pydantic 2</text>
+        <rect x="634" y="248" width="132" height="20" rx="10" fill="#fdeede"/><text x="700" y="262" text-anchor="middle" fill="#c9761f">_preflight_or_409</text>
+        <rect x="774" y="248" width="132" height="20" rx="10" fill="#eef0f8"/><text x="840" y="262" text-anchor="middle" fill="#5b6478">12 REST routes</text>
+      </g>
+    </g>
+
+    <!-- ===================== SERVICES ===================== -->
+    <g class="svcrow">
+      <!-- 7 cards -->
+      <!-- db.py -->
+      <rect class="box" x="78"  y="360" width="118" height="96" rx="10" stroke="var(--svc)"/>
+      <text class="btitle" x="90" y="384" font-size="12">db.py</text>
+      <text class="bsub" x="90" y="402">SQLite access</text>
+      <text class="bsub" x="90" y="418">models · runs</text>
+      <text class="bsub" x="90" y="434">jobs · activity</text>
+      <!-- scoring.py -->
+      <rect class="box" x="206" y="360" width="118" height="96" rx="10" stroke="var(--svc)"/>
+      <text class="btitle" x="218" y="384" font-size="12">scoring.py</text>
+      <text class="bsub" x="218" y="402">pure risk math</text>
+      <text class="bsub" x="218" y="418">fairness number</text>
+      <text class="bsub" x="218" y="434">+ weighting</text>
+      <!-- engine.py -->
+      <rect class="box" x="334" y="360" width="118" height="96" rx="10" stroke="var(--svc)"/>
+      <text class="btitle" x="346" y="384" font-size="12">engine.py</text>
+      <text class="bsub" x="346" y="402">deterministic</text>
+      <text class="bsub" x="346" y="418">grounded</text>
+      <text class="bsub" x="346" y="434">explanations</text>
+      <!-- explanation.py -->
+      <rect class="box" x="462" y="360" width="118" height="96" rx="10" stroke="var(--svc)"/>
+      <text class="btitle" x="474" y="384" font-size="11.5">explanation.py</text>
+      <text class="bsub" x="474" y="402">LLM → validate</text>
+      <text class="bsub" x="474" y="418">→ retry → fall</text>
+      <text class="bsub" x="474" y="434">back (grounded)</text>
+      <!-- seed_data.py -->
+      <rect class="box" x="590" y="360" width="118" height="96" rx="10" stroke="var(--svc)"/>
+      <text class="btitle" x="602" y="384" font-size="12">seed_data.py</text>
+      <text class="bsub" x="602" y="402">CONFIG_MENU</text>
+      <text class="bsub" x="602" y="418">cached verdicts</text>
+      <text class="bsub" x="602" y="434">real findings</text>
+      <!-- pipeline_runner.py -->
+      <rect class="box" x="718" y="360" width="118" height="96" rx="10" stroke="var(--exec)"/>
+      <text class="btitle" x="730" y="384" font-size="11">pipeline_runner</text>
+      <text class="bsub" x="730" y="402">async job</text>
+      <text class="bsub" x="730" y="418">orchestration</text>
+      <text class="bsub" x="730" y="434">enqueue()</text>
+      <!-- bias_graph.py -->
+      <rect class="box" x="846" y="360" width="118" height="96" rx="10" stroke="var(--exec)"/>
+      <text class="btitle" x="858" y="384" font-size="12">bias_graph.py</text>
+      <text class="bsub" x="858" y="402">LangGraph</text>
+      <text class="bsub" x="858" y="418">StateGraph loop</text>
+      <text class="bsub" x="858" y="434">(+ ref executor)</text>
+    </g>
+
+    <!-- ===================== EXECUTION & ML ===================== -->
+    <g>
+      <rect class="box" x="90"  y="534" width="250" height="96" rx="10" stroke="var(--exec)"/>
+      <text class="btitle" x="106" y="558">Async job worker</text>
+      <text class="bsub" x="106" y="576">threading.Thread (daemon)</text>
+      <text class="bsub" x="106" y="592">streams progress → jobs table</text>
+      <text class="bsub" x="106" y="608">enqueue · enqueue_cached ·</text>
+      <text class="bsub" x="106" y="624">enqueue_reduce_bias</text>
+
+      <rect class="box" x="360" y="534" width="300" height="96" rx="10" stroke="var(--ext)"/>
+      <text class="btitle" x="376" y="558">ML pipeline — subprocess</text>
+      <text class="bsub" x="376" y="576">CV Screening/run_ranking.py</text>
+      <text class="bsub" x="376" y="592">→ Bias Scoring/ranking_stats.py</text>
+      <text class="bsub" x="376" y="610">Models C (LLM judge) · D (ranking)</text>
+      <text class="bsub" x="376" y="626">raw stats → scoring.py</text>
+
+      <rect class="box" x="680" y="534" width="240" height="96" rx="10" stroke="var(--exec)"/>
+      <text class="btitle" x="696" y="558">cv_scorer — in-process</text>
+      <text class="bsub" x="696" y="576">Model A · TF-IDF (scikit-learn)</text>
+      <text class="bsub" x="696" y="592">Model B · MiniLM embeddings</text>
+      <text class="bsub" x="696" y="610">name-swap counterfactual</text>
+      <text class="bsub" x="696" y="626">powers POST /api/cv/score</text>
+    </g>
+
+    <!-- ===================== DATA ===================== -->
+    <g>
+      <rect class="box" x="90" y="694" width="830" height="48" rx="10" stroke="var(--data)"/>
+      <text class="btitle" x="106" y="716">SQLite · meridian.db</text>
+      <text class="bsub"   x="106" y="732">local-first, stdlib sqlite3 — liftable to Postgres unchanged</text>
+      <g class="pill">
+        <rect x="560" y="706" width="78"  height="22" rx="11" fill="#eaf1fa"/><text x="599" y="721" text-anchor="middle" fill="#2f6aa8">models</text>
+        <rect x="646" y="706" width="60"  height="22" rx="11" fill="#eaf1fa"/><text x="676" y="721" text-anchor="middle" fill="#2f6aa8">runs</text>
+        <rect x="714" y="706" width="58"  height="22" rx="11" fill="#eaf1fa"/><text x="743" y="721" text-anchor="middle" fill="#2f6aa8">jobs</text>
+        <rect x="780" y="706" width="76"  height="22" rx="11" fill="#eaf1fa"/><text x="818" y="721" text-anchor="middle" fill="#2f6aa8">activity</text>
+      </g>
+    </g>
+
+    <!-- ===================== EXTERNAL INFERENCE ===================== -->
+    <g>
+      <rect class="box" x="1020" y="250" width="204" height="88" rx="10" stroke="var(--ext)"/>
+      <text class="btitle" x="1036" y="274" font-size="12.5">inference.py</text>
+      <text class="bsub" x="1036" y="292">resilient client — retry,</text>
+      <text class="bsub" x="1036" y="308">backoff, jitter, 429 aware</text>
+      <text class="bsub" x="1036" y="324">health_check preflight</text>
+
+      <rect class="box" x="1020" y="360" width="204" height="72" rx="10" stroke="var(--ext)"/>
+      <text class="btitle" x="1036" y="384" font-size="12.5">OpenRouter</text>
+      <text class="bsub" x="1036" y="402">primary · hosted</text>
+      <text class="bsub" x="1036" y="418">OpenAI-compatible API</text>
+
+      <rect class="box" x="1020" y="452" width="204" height="72" rx="10" stroke="var(--ext)"/>
+      <text class="btitle" x="1036" y="476" font-size="12.5">Ollama</text>
+      <text class="bsub" x="1036" y="494">fallback · local</text>
+      <text class="bsub" x="1036" y="510">localhost:11434</text>
+
+      <rect class="box" x="1020" y="544" width="204" height="80" rx="10" stroke="var(--ext)" stroke-dasharray="5 4"/>
+      <text class="btitle" x="1036" y="568" font-size="12">HuggingFace Hub</text>
+      <text class="bsub" x="1036" y="586">all-MiniLM-L6-v2 (~80MB)</text>
+      <text class="bsub" x="1036" y="602">downloaded once, then</text>
+      <text class="bsub" x="1036" y="618">cached locally (offline)</text>
+    </g>
+
+    <!-- ===================== CONNECTORS ===================== -->
+    <!-- Client -> API (sync) -->
+    <line x1="510" y1="172" x2="510" y2="236" stroke="#5b6478" stroke-width="2.2" marker-end="url(#ah)"/>
+    <rect class="flblbg" x="516" y="196" width="120" height="16" rx="3"/>
+    <text class="flbl" x="522" y="208">fetch JSON / HTTP</text>
+
+    <!-- API -> Services (sync dispatch) -->
+    <line x1="440" y1="290" x2="440" y2="356" stroke="#5b6478" stroke-width="2.2" marker-end="url(#ah)"/>
+    <rect class="flblbg" x="446" y="316" width="86" height="16" rx="3"/>
+    <text class="flbl" x="452" y="328">route → service</text>
+
+    <!-- Services db.py <-> DATA (read/write) -->
+    <line x1="137" y1="456" x2="137" y2="692" stroke="#5b6478" stroke-width="2.2" marker-start="url(#ah)" marker-end="url(#ah)"/>
+    <rect class="flblbg" x="143" y="566" width="92" height="16" rx="3"/>
+    <text class="flbl" x="149" y="578">SQL read / write</text>
+
+    <!-- pipeline_runner -> async worker (dashed) -->
+    <line x1="777" y1="456" x2="300" y2="532" stroke="#7a8296" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ahd)"/>
+    <rect class="flblbg" x="470" y="486" width="150" height="16" rx="3"/>
+    <text class="flbl" x="476" y="498">spawn background thread</text>
+
+    <!-- async worker -> ML subprocess (pink shell-out) -->
+    <line x1="340" y1="582" x2="358" y2="582" stroke="#c65a8f" stroke-width="2.4" marker-end="url(#ahp)"/>
+
+    <!-- ML subprocess -> DATA (add_run) -->
+    <line x1="470" y1="630" x2="470" y2="692" stroke="#5b6478" stroke-width="2.2" marker-end="url(#ah)"/>
+    <rect class="flblbg" x="476" y="654" width="118" height="16" rx="3"/>
+    <text class="flbl" x="482" y="666">db.add_run(results)</text>
+
+    <!-- async worker -> jobs progress (dashed down) -->
+    <line x1="200" y1="630" x2="200" y2="692" stroke="#7a8296" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ahd)"/>
+    <rect class="flblbg" x="150" y="654" width="98" height="16" rx="3"/>
+    <text class="flbl" x="156" y="666">update progress</text>
+
+    <!-- poll job status: jobs -> client (dashed, far right loop) -->
+    <path d="M905 706 H948 V128 H922" fill="none" stroke="#7a8296" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#ahd)"/>
+    <rect class="flblbg" x="922" y="392" width="150" height="32" rx="3"/>
+    <text class="flbl" x="928" y="404">poll GET /api/audits/</text>
+    <text class="flbl" x="928" y="418">{job_id} → progress</text>
+
+    <!-- bias_graph -> explanation (loop) -->
+    <path d="M846 400 H610" fill="none" stroke="#7a8296" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ahd)"/>
+    <rect class="flblbg" x="626" y="342" width="150" height="16" rx="3"/>
+    <text class="flbl" x="632" y="354">select→score→explain→record</text>
+
+    <!-- API preflight -> inference (external dotted) -->
+    <path d="M920 258 H986 V292 H1018" fill="none" stroke="#c65a8f" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+    <rect class="flblbg" x="924" y="238" width="96" height="16" rx="3"/>
+    <text class="flbl" x="930" y="250" fill="#a24c78">health preflight</text>
+
+    <!-- explanation.py -> inference (external dotted) -->
+    <path d="M580 396 H600 V344 H1018" fill="none" stroke="#c65a8f" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+
+    <!-- inference -> OpenRouter / Ollama -->
+    <line x1="1122" y1="338" x2="1122" y2="358" stroke="#c65a8f" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+    <line x1="1122" y1="432" x2="1122" y2="450" stroke="#c65a8f" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+
+    <!-- cv_scorer -> HF hub (model download, dotted) -->
+    <path d="M920 566 H986 V584 H1018" fill="none" stroke="#c65a8f" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#ahp)"/>
+  </svg>
+  </div>
+
+  <div class="foot">
+    <b>Three request paths.</b> <b>(1) Synchronous reads</b> — a page calls <code>lib/api.js</code>, FastAPI reads <code>db.py</code>, runs <code>scoring.py</code> / <code>engine.py</code>, and returns the bias report in one round-trip. <b>(2) Async audits</b> — <code>POST /api/audits</code> preflights the backend, creates a <code>jobs</code> row, and <code>pipeline_runner.enqueue()</code> spawns a daemon <code>threading.Thread</code> that shells out to <code>run_ranking.py → ranking_stats.py</code>; the thread streams progress into the <code>jobs</code> table while the UI polls <code>GET /api/audits/{job_id}</code>. <b>(3) Reduce-bias</b> — <code>bias_graph.py</code> drives a LangGraph <code>StateGraph</code> (select → audit → score → explain → record → loop); the explain node (<code>explanation.py</code>) calls the external LLM through <code>inference.py</code>, validates every cited number, and falls back to <code>engine.py</code> if validation fails. <b>Test-a-CV</b> scores in-process via <code>cv_scorer</code> (Model A + Model B). Seeded models replay cached verdicts so the whole demo runs offline; live backends (<b>OpenRouter</b> primary, <b>Ollama</b> fallback) are used only when reachable.
+  </div>
+
+</div>
+</body>
+</html>

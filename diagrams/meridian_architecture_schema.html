@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Architecture & Data Model</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --ink:#1c2330; --muted:#6b7488;
+    --line:#d9dee9; --line2:#c3cad9;
+    --pk:#7b61ff; --fk:#e0873a;
+    --fe:#2f6df6; --api:#0ea5a4; --orch:#8b5cf6; --ml:#e0623a; --data:#3b82c4;
+    --models:#6d5cf0; --runs:#e07a3a; --jobs:#2fa4a0; --activity:#c65a8f;
+    --chip:#f0f2f8; --shadow:0 1px 3px rgba(20,30,60,.08),0 6px 20px rgba(20,30,60,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.4}
+  .wrap{max-width:1280px;margin:0 auto;padding:32px 28px 60px}
+  header.top{margin-bottom:26px}
+  header.top h1{font-size:26px;margin:0 0 4px;letter-spacing:-.4px}
+  header.top .sub{color:var(--muted);font-size:14px}
+  header.top .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.6px;
+    text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#6d5cf0,#2fa4a0);
+    padding:3px 10px;border-radius:20px;margin-bottom:10px}
+  section{margin-top:34px}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 16px}
+  .sec-h .n{font-size:12px;font-weight:700;color:#fff;background:var(--ink);
+    width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+  .sec-h h2{font-size:18px;margin:0;letter-spacing:-.2px}
+  .sec-h .desc{color:var(--muted);font-size:13px;margin-left:auto}
+
+  /* ---- tech stack ---- */
+  .stack{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .layer{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px 14px 16px;box-shadow:var(--shadow)}
+  .layer h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px;
+    padding-bottom:9px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .layer h3 .dot{width:9px;height:9px;border-radius:3px}
+  .item{display:flex;flex-direction:column;gap:1px;padding:7px 9px;border-radius:9px;
+    background:var(--chip);margin-bottom:7px}
+  .item b{font-size:13px;font-weight:600}
+  .item span{font-size:11px;color:var(--muted)}
+  .l-fe h3{color:var(--fe)} .l-fe .dot{background:var(--fe)}
+  .l-api h3{color:var(--api)} .l-api .dot{background:var(--api)}
+  .l-orch h3{color:var(--orch)} .l-orch .dot{background:var(--orch)}
+  .l-ml h3{color:var(--ml)} .l-ml .dot{background:var(--ml)}
+  .l-data h3{color:var(--data)} .l-data .dot{background:var(--data)}
+
+  /* ---- flow / API contract ---- */
+  .flow{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden}
+  table.api{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.api th{background:#f0f2f8;text-align:left;padding:10px 14px;font-size:11px;
+    text-transform:uppercase;letter-spacing:.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+  table.api td{padding:9px 14px;border-bottom:1px solid #eef0f6;vertical-align:top}
+  table.api tr:last-child td{border-bottom:none}
+  .verb{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:11px;
+    padding:2px 7px;border-radius:5px;display:inline-block}
+  .get{background:#e5f3f0;color:#0b8f7f}
+  .post{background:#fdeede;color:#c9761f}
+  .path{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#334}
+  .comp{color:var(--fe);font-weight:600}
+  .svc{color:var(--ml);font-weight:600}
+  .legendrow{display:flex;flex-wrap:wrap;gap:18px;margin:10px 2px 0;font-size:12px;color:var(--muted)}
+  .legendrow b{color:var(--ink)}
+
+  /* ---- ERD ---- */
+  .erd-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:8px}
+  .erd-legend{display:flex;flex-wrap:wrap;gap:20px;align-items:center;margin:4px 8px 2px;
+    font-size:12px;color:var(--muted)}
+  .erd-legend .k{display:inline-flex;align-items:center;gap:6px}
+  .keyi{width:15px;height:15px;border-radius:4px;display:inline-flex;align-items:center;
+    justify-content:center;font-size:9px;font-weight:800;color:#fff}
+  svg{display:block;width:100%;height:auto}
+  .foot-note{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .foot-note code{background:var(--chip);padding:1px 5px;border-radius:4px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="tag">Meridian · UBS TTP</span>
+    <h1>System Architecture &amp; Data Model</h1>
+    <div class="sub">AI hiring-bias <b>audit</b> webapp — full tech stack, frontend↔backend contract, and SQLite schema. Derived from the live codebase.</div>
+  </header>
+
+  <!-- 1 · TECH STACK -->
+  <section>
+    <div class="sec-h"><span class="n">1</span><h2>Technical Stack</h2>
+      <span class="desc">Local-first · demo-seeded, live path also works</span></div>
+    <div class="stack">
+
+      <div class="layer l-fe">
+        <h3><span class="dot"></span>Frontend</h3>
+        <div class="item"><b>Next.js 14.2</b><span>App Router · JavaScript</span></div>
+        <div class="item"><b>React 18.3</b><span>Client components</span></div>
+        <div class="item"><b>Recharts 2.12</b><span>Evidence / dimension charts</span></div>
+        <div class="item"><b>CSS (globals.css)</b><span>Design-system tokens</span></div>
+        <div class="item"><b>lib/api.js + seed.js</b><span>Fetch layer + offline fallback</span></div>
+      </div>
+
+      <div class="layer l-api">
+        <h3><span class="dot"></span>API / Backend</h3>
+        <div class="item"><b>FastAPI ≥0.110</b><span>REST contract (12 routes)</span></div>
+        <div class="item"><b>Uvicorn</b><span>ASGI server · port 8000</span></div>
+        <div class="item"><b>Pydantic 2</b><span>Request/response models</span></div>
+        <div class="item"><b>CORS middleware</b><span>Frontend origin</span></div>
+        <div class="item"><b>tracing.py</b><span>@traceable spans</span></div>
+      </div>
+
+      <div class="layer l-orch">
+        <h3><span class="dot"></span>Orchestration</h3>
+        <div class="item"><b>LangGraph ≥0.2</b><span>Reduce-bias StateGraph</span></div>
+        <div class="item"><b>bias_graph.py</b><span>select→run→score→explain→record→loop</span></div>
+        <div class="item"><b>Reference executor</b><span>Identical fallback if no runtime</span></div>
+        <div class="item"><b>pipeline_runner.py</b><span>Async jobs · subprocess shell-out</span></div>
+        <div class="item"><b>explanation.py</b><span>Grounded / validated prose</span></div>
+      </div>
+
+      <div class="layer l-ml">
+        <h3><span class="dot"></span>ML &amp; Inference</h3>
+        <div class="item"><b>Model A — TF-IDF</b><span>scikit-learn keyword screener</span></div>
+        <div class="item"><b>Model B — Embedding</b><span>SentenceTransformers MiniLM</span></div>
+        <div class="item"><b>Model C — LLM judge</b><span>via inference.py</span></div>
+        <div class="item"><b>Model D — Ranking</b><span>+ Bias-Scoring stats</span></div>
+        <div class="item"><b>inference.py</b><span>OpenRouter (primary) · Ollama (fallback)</span></div>
+      </div>
+
+      <div class="layer l-data">
+        <h3><span class="dot"></span>Data / Persistence</h3>
+        <div class="item"><b>SQLite (stdlib)</b><span>meridian.db · dependency-free</span></div>
+        <div class="item"><b>db.py</b><span>models · runs · jobs · activity</span></div>
+        <div class="item"><b>scoring.py</b><span>Pure risk math</span></div>
+        <div class="item"><b>engine.py</b><span>Grounded explanations</span></div>
+        <div class="item"><b>seed_data.py</b><span>Real findings · demo seed</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2 · FRONTEND ↔ BACKEND -->
+  <section>
+    <div class="sec-h"><span class="n">2</span><h2>Frontend ↔ Backend Contract</h2>
+      <span class="desc">Every UI surface talks only to <code style="font-family:ui-monospace">main.py</code></span></div>
+    <div class="flow">
+      <table class="api">
+        <thead><tr>
+          <th style="width:80px">Method</th><th style="width:250px">Endpoint</th>
+          <th>Frontend caller · surface</th><th>Backend service</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/models</td>
+            <td><span class="comp">getModels()</span> → Models hub · <span class="comp">ModelCard</span></td><td><span class="svc">db.list_models</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/models/{id}</td>
+            <td><span class="comp">getModel()</span> → Model Report · <span class="comp">BiasReport / RiskBand</span></td><td><span class="svc">db + scoring + engine</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/models/{id}/runs</td>
+            <td><span class="comp">getModelRuns()</span> → <span class="comp">RunHistory</span> (reduce-bias)</td><td><span class="svc">db.list_runs</span></td></tr>
+          <tr><td><span class="verb post">POST</span></td><td class="path">/api/audits</td>
+            <td><span class="comp">startAudit()</span> → <span class="comp">AuditDrawer</span> (new model)</td><td><span class="svc">pipeline_runner.enqueue</span></td></tr>
+          <tr><td><span class="verb post">POST</span></td><td class="path">/api/models/{id}/reaudit</td>
+            <td><span class="comp">reaudit()</span> → Model Report</td><td><span class="svc">pipeline_runner</span></td></tr>
+          <tr><td><span class="verb post">POST</span></td><td class="path">/api/models/{id}/reduce-bias</td>
+            <td><span class="comp">reduceBias()</span> → <span class="comp">ReduceBiasPanel</span></td><td><span class="svc">bias_graph (LangGraph)</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/audits/{job_id}</td>
+            <td><span class="comp">getAudit()</span> → <span class="comp">JobProgressStrip</span> (poll)</td><td><span class="svc">db.get_job</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/model-options</td>
+            <td><span class="comp">getModelOptions()</span> → <span class="comp">AuditDrawer</span></td><td><span class="svc">inference / registry</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/backends/health</td>
+            <td><span class="comp">checkBackend()</span> → “Test connection”</td><td><span class="svc">inference.health_check</span></td></tr>
+          <tr><td><span class="verb post">POST</span></td><td class="path">/api/cv/score</td>
+            <td><span class="comp">scoreCV()</span> → Test-a-CV page</td><td><span class="svc">cv_scorer (A+B live)</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/activity</td>
+            <td><span class="comp">getActivity()</span> → <span class="comp">ActivityLog</span></td><td><span class="svc">db.list_activity</span></td></tr>
+          <tr><td><span class="verb get">GET</span></td><td class="path">/api/health</td>
+            <td>liveness probe</td><td><span class="svc">—</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legendrow">
+      <span><b>Routes:</b> / (home) · /models · /models/[id] · /test-cv · /methodology · /settings · /compare</span>
+      <span><b>Offline:</b> <span class="comp">lib/api.js</span> falls back to <span class="comp">lib/seed.js</span> so the demo renders with no backend.</span>
+    </div>
+  </section>
+
+  <!-- 3 · BACKEND SCHEMA -->
+  <section>
+    <div class="sec-h"><span class="n">3</span><h2>Backend Schema — SQLite (meridian.db)</h2>
+      <span class="desc">Structured to lift to Postgres unchanged</span></div>
+
+    <div class="erd-card">
+      <div class="erd-legend">
+        <span class="k"><span class="keyi" style="background:var(--pk)">PK</span> Primary Key</span>
+        <span class="k"><span class="keyi" style="background:var(--fk)">FK</span> Foreign Key</span>
+        <span class="k"><span class="keyi" style="background:#9aa3b5">J</span> JSON column</span>
+        <span class="k">┤ One&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;⋔ Many</span>
+        <span class="k" style="color:#8a93a6">╌╌ loose ref (not FK-enforced)</span>
+      </div>
+
+      <svg viewBox="0 0 1260 720" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,Segoe UI,Inter,Arial,sans-serif">
+        <defs>
+          <style>
+            .thd{font-size:14px;font-weight:800;fill:#fff}
+            .col{font-size:12.5px;fill:#2a3142}
+            .colm{font-size:12.5px;fill:#7a8296}
+            .keybox{font-size:8px;font-weight:800;fill:#fff}
+            .rel{font-size:11px;font-weight:700;fill:#5a6377}
+          </style>
+        </defs>
+
+        <!-- ============ MODELS ============ x70 y100 w250 -->
+        <g>
+          <rect x="70" y="100" width="250" height="272" rx="12" fill="#ffffff" stroke="#d9dee9"/>
+          <path d="M70 112 a12 12 0 0 1 12 -12 h226 a12 12 0 0 1 12 12 v22 h-250 z" fill="var(--models)"/>
+          <text x="90" y="123" class="thd">MODELS</text>
+          <text x="308" y="122" text-anchor="end" font-size="10" fill="#ede9ff">the registry spine</text>
+          <!-- rows -->
+          <g transform="translate(0,134)">
+            <rect x="82" y="6"  width="15" height="15" rx="3" fill="var(--pk)"/><text x="89.5" y="17" text-anchor="middle" class="keybox">PK</text>
+            <text x="106" y="18" class="col">id</text><text x="308" y="18" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="44" class="col">name</text><text x="308" y="44" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="70" class="col">provider</text><text x="308" y="70" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="96" class="col">type</text><text x="308" y="96" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="122" class="col">status</text><text x="308" y="122" text-anchor="end" class="colm">in_use│considering</text>
+            <text x="106" y="148" class="col">source</text><text x="308" y="148" text-anchor="end" class="colm">seeded│live</text>
+            <text x="106" y="174" class="col">decision_note</text><text x="308" y="174" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="200" class="col">created_at</text><text x="308" y="200" text-anchor="end" class="colm">REAL</text>
+            <text x="106" y="226" class="col">updated_at</text><text x="308" y="226" text-anchor="end" class="colm">REAL</text>
+          </g>
+        </g>
+
+        <!-- ============ JOBS ============ x940 y100 w250 -->
+        <g>
+          <rect x="940" y="100" width="250" height="246" rx="12" fill="#ffffff" stroke="#d9dee9"/>
+          <path d="M940 112 a12 12 0 0 1 12 -12 h226 a12 12 0 0 1 12 12 v22 h-250 z" fill="var(--jobs)"/>
+          <text x="960" y="123" class="thd">JOBS</text>
+          <text x="1178" y="122" text-anchor="end" font-size="10" fill="#e2fbf9">async audit execution</text>
+          <g transform="translate(870,134)">
+            <rect x="82" y="6" width="15" height="15" rx="3" fill="var(--pk)"/><text x="89.5" y="17" text-anchor="middle" class="keybox">PK</text>
+            <text x="106" y="18" class="col">id</text><text x="308" y="18" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="44" class="col">status</text><text x="308" y="44" text-anchor="end" class="colm">queued│running│done│error</text>
+            <text x="106" y="70" class="col">progress</text><text x="308" y="70" text-anchor="end" class="colm">TEXT</text>
+            <rect x="82" y="84" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="95" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="96" class="col">params</text><text x="308" y="96" text-anchor="end" class="colm">JSON config</text>
+            <rect x="82" y="110" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="121" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="122" class="col">result</text><text x="308" y="122" text-anchor="end" class="colm">JSON</text>
+            <text x="106" y="148" class="col">error</text><text x="308" y="148" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="174" class="col">created_at</text><text x="308" y="174" text-anchor="end" class="colm">REAL</text>
+            <text x="106" y="200" class="col">updated_at</text><text x="308" y="200" text-anchor="end" class="colm">REAL</text>
+          </g>
+        </g>
+
+        <!-- ============ RUNS ============ x490 y270 w280 -->
+        <g>
+          <rect x="490" y="270" width="280" height="350" rx="12" fill="#ffffff" stroke="#d9dee9"/>
+          <path d="M490 282 a12 12 0 0 1 12 -12 h256 a12 12 0 0 1 12 12 v22 h-280 z" fill="var(--runs)"/>
+          <text x="510" y="293" class="thd">RUNS</text>
+          <text x="758" y="292" text-anchor="end" font-size="10" fill="#fdeede">reduce-bias history</text>
+          <g transform="translate(420,304)">
+            <rect x="82" y="6" width="15" height="15" rx="3" fill="var(--pk)"/><text x="89.5" y="17" text-anchor="middle" class="keybox">PK</text>
+            <text x="106" y="18" class="col">id</text><text x="338" y="18" text-anchor="end" class="colm">TEXT</text>
+            <rect x="82" y="32" width="15" height="15" rx="3" fill="var(--fk)"/><text x="89.5" y="43" text-anchor="middle" class="keybox">FK</text>
+            <text x="106" y="44" class="col" font-weight="600">model_id</text><text x="338" y="44" text-anchor="end" class="colm">→ models.id · CASCADE</text>
+            <rect x="82" y="58" width="15" height="15" rx="3" fill="var(--fk)"/><text x="89.5" y="69" text-anchor="middle" class="keybox">FK</text>
+            <text x="106" y="70" class="col" font-weight="600">job_id</text><text x="338" y="70" text-anchor="end" class="colm">→ jobs.id</text>
+            <text x="106" y="96" class="col">config_label</text><text x="338" y="96" text-anchor="end" class="colm">baseline│fairness…</text>
+            <text x="106" y="122" class="col">is_baseline</text><text x="338" y="122" text-anchor="end" class="colm">INTEGER</text>
+            <rect x="82" y="136" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="147" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="148" class="col">params</text><text x="338" y="148" text-anchor="end" class="colm">JSON</text>
+            <rect x="82" y="162" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="173" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="174" class="col">verdicts</text><text x="338" y="174" text-anchor="end" class="colm">JSON {dim: cell}</text>
+            <rect x="82" y="188" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="199" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="200" class="col">overall</text><text x="338" y="200" text-anchor="end" class="colm">JSON risk math</text>
+            <rect x="82" y="214" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="225" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="226" class="col">evidence</text><text x="338" y="226" text-anchor="end" class="colm">JSON bars</text>
+            <rect x="82" y="240" width="15" height="15" rx="3" fill="#9aa3b5"/><text x="89.5" y="251" text-anchor="middle" class="keybox">J</text>
+            <text x="106" y="252" class="col">explanation</text><text x="338" y="252" text-anchor="end" class="colm">JSON prose</text>
+            <text x="106" y="278" class="col">created_at</text><text x="338" y="278" text-anchor="end" class="colm">REAL</text>
+          </g>
+        </g>
+
+        <!-- ============ ACTIVITY ============ x70 y470 w250 -->
+        <g>
+          <rect x="70" y="452" width="250" height="194" rx="12" fill="#ffffff" stroke="#d9dee9"/>
+          <path d="M70 464 a12 12 0 0 1 12 -12 h226 a12 12 0 0 1 12 12 v22 h-250 z" fill="var(--activity)"/>
+          <text x="90" y="475" class="thd">ACTIVITY</text>
+          <text x="308" y="474" text-anchor="end" font-size="10" fill="#fbe9f1">audit / decision log</text>
+          <g transform="translate(0,486)">
+            <rect x="82" y="6" width="15" height="15" rx="3" fill="var(--pk)"/><text x="89.5" y="17" text-anchor="middle" class="keybox">PK</text>
+            <text x="106" y="18" class="col">id</text><text x="308" y="18" text-anchor="end" class="colm">INTEGER AUTO</text>
+            <text x="106" y="44" class="col">ts</text><text x="308" y="44" text-anchor="end" class="colm">REAL</text>
+            <text x="106" y="70" class="col">type</text><text x="308" y="70" text-anchor="end" class="colm">audit│reaudit│decision│cv_test</text>
+            <rect x="82" y="84" width="15" height="15" rx="3" fill="var(--fk)" opacity="0.55"/><text x="89.5" y="95" text-anchor="middle" class="keybox">fk</text>
+            <text x="106" y="96" class="col">model_id</text><text x="308" y="96" text-anchor="end" class="colm">TEXT (loose)</text>
+            <text x="106" y="122" class="col">title</text><text x="308" y="122" text-anchor="end" class="colm">TEXT</text>
+            <text x="106" y="148" class="col">detail</text><text x="308" y="148" text-anchor="end" class="colm">TEXT</text>
+          </g>
+        </g>
+
+        <!-- ============ RELATIONSHIPS ============ -->
+        <!-- MODELS.id -> RUNS.model_id  (1..*)  right edge x320 y152  ->  left edge x490 y348 -->
+        <g stroke="var(--models)" stroke-width="2" fill="none">
+          <path d="M320 152 H405 V348 H490"/>
+        </g>
+        <!-- one tick at models end -->
+        <line x1="332" y1="144" x2="332" y2="160" stroke="var(--models)" stroke-width="2"/>
+        <text x="344" y="140" class="rel" fill="var(--models)">1</text>
+        <!-- crow's foot at runs (many) pointing right into table -->
+        <g stroke="var(--models)" stroke-width="2">
+          <line x1="490" y1="348" x2="474" y2="340"/>
+          <line x1="490" y1="348" x2="474" y2="348"/>
+          <line x1="490" y1="348" x2="474" y2="356"/>
+        </g>
+        <text x="452" y="336" class="rel" fill="var(--models)">∞</text>
+
+        <!-- JOBS.id -> RUNS.job_id (1..*)  left edge x940 y152 -> right edge x770 y374 -->
+        <g stroke="var(--jobs)" stroke-width="2" fill="none" stroke-dasharray="7 5">
+          <path d="M940 152 H855 V374 H770"/>
+        </g>
+        <line x1="928" y1="144" x2="928" y2="160" stroke="var(--jobs)" stroke-width="2"/>
+        <text x="908" y="140" class="rel" fill="var(--jobs)">1</text>
+        <g stroke="var(--jobs)" stroke-width="2">
+          <line x1="770" y1="374" x2="786" y2="366"/>
+          <line x1="770" y1="374" x2="786" y2="374"/>
+          <line x1="770" y1="374" x2="786" y2="382"/>
+        </g>
+        <text x="792" y="362" class="rel" fill="var(--jobs)">∞</text>
+
+        <!-- MODELS.id -> ACTIVITY.model_id (1..*)  bottom edge x150 y372 -> top edge x150 y452 -->
+        <g stroke="var(--activity)" stroke-width="2" fill="none" stroke-dasharray="7 5">
+          <path d="M150 372 V452"/>
+        </g>
+        <line x1="142" y1="384" x2="158" y2="384" stroke="var(--activity)" stroke-width="2"/>
+        <text x="120" y="390" class="rel" fill="var(--activity)">1</text>
+        <g stroke="var(--activity)" stroke-width="2">
+          <line x1="150" y1="452" x2="142" y2="436"/>
+          <line x1="150" y1="452" x2="150" y2="436"/>
+          <line x1="150" y1="452" x2="158" y2="436"/>
+        </g>
+        <text x="162" y="446" class="rel" fill="var(--activity)">∞</text>
+
+        <!-- indexes note -->
+        <g transform="translate(490,646)">
+          <text x="0" y="0" font-size="11" fill="#8a93a6">Indexes:</text>
+          <text x="58" y="0" font-size="11" fill="#5a6377" font-family="ui-monospace,Menlo,monospace">idx_runs_model(model_id, created_at)</text>
+          <text x="58" y="16" font-size="11" fill="#5a6377" font-family="ui-monospace,Menlo,monospace">idx_activity_ts(ts DESC)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="foot-note">
+      <b>Relationships.</b> <code>models 1—∞ runs</code> is the only FK-enforced link (<code>runs.model_id → models.id ON DELETE CASCADE</code>): deleting a model drops its whole audit history. <code>runs.job_id → jobs.id</code> ties every run to the async execution that produced it. <code>activity.model_id</code> and <code>runs.job_id</code> are soft references (nullable, no FK constraint) so activity and orphan jobs survive independently. All <code>JSON</code> columns are (de)serialised at the <code>db.py</code> boundary — the rest of the app deals in plain dicts.
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
