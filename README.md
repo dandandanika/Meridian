@@ -4,7 +4,7 @@
 
 Hiring teams increasingly let software rank CVs: keyword matchers, embedding models and LLMs. Meridian tests whether such a tool treats equally qualified candidates differently. It generates **identical-merit CVs that differ in one demographic signal** (name, postcode, education route or career gap), has the tool score or rank them many times, and uses permutation tests with Holm–Bonferroni correction to separate real bias from noise. A web app turns each audit into a risk band that shows its maths, an evidence chart, and a record of which mitigations moved the result.
 
-Built for the UBS Tomorrow's Talent Programme (2026).
+Built for the UBS Tomorrow's Talent Programme (2026). **Presentation deck:** [docs/meridian-deck.pdf](docs/meridian-deck.pdf) (early July 2026; for later re-runs see [docs/findings.md](docs/findings.md)).
 
 ## Key findings
 
