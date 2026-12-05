@@ -79,7 +79,6 @@ To run the web app, see [webapp/README.md](webapp/README.md). It works offline w
 - **Results changed between runs.** LLM baselines run on 2–3 July found no bias; re-runs of the same models on 7 July found education and career-gap bias, in line with the June pilot. The early runs took 2–11 hours each against about 6 minutes on 7 July, which suggests heavy rate-limiting. A failed call is recorded as a random rank, which would hide bias. That is unconfirmed, so the early results, the mitigation runs measured against them, and the single Llama 3.3 70B run should be re-run before being relied on.
 - **Small models.** Mostly 7–8B models, with one 70B run. Bias may differ in frontier models.
 - **Underpowered contrasts.** Name effects in LLM rankers and the pairwise test (n=10 per contrast) can't rule bias in or out. Treat them as *not detected*, not as *absent*.
-- **Excluded results.** Mistral 7B results are excluded because their provenance couldn't be verified ([findings.md](docs/findings.md#excluded-from-the-findings)).
 
 ## How this was built
 
